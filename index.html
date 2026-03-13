@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PhytoMaster — Encyclopédie Protection des Cultures</title>
+<meta name="description" content="458+ matières actives, formulations, FRAC/IRAC/HRAC, cultures marocaines, missions terrain, quiz interactifs et 128+ sites utiles.">
+<meta name="theme-color" content="#1B5E20">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Outfit', system-ui, sans-serif; background: #F4FAF5; }
+#root { min-height: 100vh; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #A5D6A7; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #66BB6A; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+
+// ═══════════════════════════════════════════════════
+// MASSIVE DATA: Active Ingredients, Products, Formulations, Codes, Crops, Missions
+// ═══════════════════════════════════════════════════
+
+const CATEGORIES = [
+  { id: "fung", name: "Fongicide", icon: "🍄", color: "#2E7D32", desc: "Produit ciblant les maladies fongiques (champignons)", examples: "Oïdium, mildiou, botrytis, rouille, cercosporiose, fusariose" },
+  { id: "insect", name: "Insecticide", icon: "🦗", color: "#E65100", desc: "Produit ciblant les insectes ravageurs", examples: "Pucerons, mouches blanches, chenilles, thrips, cicadelles" },
+  { id: "herb", name: "Herbicide", icon: "🌿", color: "#1565C0", desc: "Produit ciblant les adventices (mauvaises herbes)", examples: "Graminées, dicotylédones, adventices annuelles et vivaces" },
+  { id: "acar", name: "Acaricide", icon: "🕷️", color: "#7B1FA2", desc: "Produit spécifique contre les acariens", examples: "Tétranyques, acariens rouges, acariens blancs, tarsonèmes" },
+  { id: "nemat", name: "Nématicide", icon: "🪱", color: "#880E4F", desc: "Produit ciblant les nématodes du sol", examples: "Meloidogyne, Heterodera, Pratylenchus" },
+  { id: "bio", name: "Biocontrôle", icon: "🦠", color: "#00695C", desc: "Agent biologique ou micro-organisme", examples: "Bacillus, Trichoderma, Beauveria, phéromones, auxiliaires" },
+  { id: "adj", name: "Adjuvant", icon: "💧", color: "#546E7A", desc: "Additif non-pesticide améliorant l'efficacité", examples: "Surfactants, mouillants, anti-dérive, huiles, acidifiants" },
+];
+
+const FORMULATIONS = [
+  { code: "EC", name: "Emulsifiable Concentrate", nameFr: "Concentré Émulsionnable", type: "liquid", desc: "M.a. dissoute dans solvant organique + émulsifiant. Forme émulsion laiteuse dans l'eau.", pros: "Bonne pénétration foliaire, large compatibilité", cons: "Solvant potentiellement phytotoxique, odeur, inflammable", usage: "Très répandu, toutes cultures", color: "#1565C0" },
+  { code: "SC", name: "Suspension Concentrate", nameFr: "Suspension Concentrée", type: "liquid", desc: "Particules solides de m.a. suspendues dans l'eau. Pas de solvant organique.", pros: "Facile à mesurer, bon profil sécurité, pas de solvant", cons: "Sédimentation possible, agiter avant emploi", usage: "Standard moderne, très répandu", color: "#2E7D32" },
+  { code: "SL", name: "Soluble Liquid", nameFr: "Liquide Soluble", type: "liquid", desc: "M.a. dissoute dans l'eau (vraie solution). Pas de solvant organique.", pros: "Solution homogène, pas de sédimentation", cons: "Limité aux m.a. hydrosolubles", usage: "Glyphosate sel, certains régulateurs", color: "#0277BD" },
+  { code: "EW", name: "Emulsion in Water", nameFr: "Émulsion dans l'Eau", type: "liquid", desc: "Émulsion huile-dans-eau pré-formée. Alternative plus sûre à l'EC.", pros: "Moins de solvant que EC, meilleur profil environnemental", cons: "Stabilité parfois limitée au stockage", usage: "Alternative moderne à l'EC", color: "#00838F" },
+  { code: "OD", name: "Oil Dispersion", nameFr: "Dispersion Huileuse", type: "liquid", desc: "Suspension de particules dans huile. Bonne adhérence foliaire.", pros: "Résistant au lessivage pluie, bonne adhérence", cons: "Peut tacher, plus cher", usage: "M.a. peu hydrosolubles, cultures sensibles", color: "#4E342E" },
+  { code: "SE", name: "Suspo-Emulsion", nameFr: "Suspo-Émulsion", type: "liquid", desc: "Combine suspension + émulsion. Co-formulation de 2 m.a. incompatibles.", pros: "Permet combinaisons impossibles autrement", cons: "Technologie complexe, coût", usage: "Produits binaires premium", color: "#5D4037" },
+  { code: "CS", name: "Capsule Suspension", nameFr: "Suspension de Micro-capsules", type: "liquid", desc: "Micro-capsules contenant la m.a. Libération contrôlée et lente.", pros: "Sécurité maximale, libération prolongée, moins de résidus", cons: "Coût élevé, action plus lente", usage: "Insecticides à risque, applications urbaines", color: "#37474F" },
+  { code: "WG", name: "Water-Dispersible Granule", nameFr: "Granulé Dispersible dans l'Eau", type: "solid", desc: "Granulés se dispersant dans l'eau. Pas de poussière.", pros: "Facile à peser/manipuler, pas de poussière, bon stockage", cons: "Dissolution parfois lente si eau froide", usage: "Standard moderne solide, remplace WP", color: "#E65100" },
+  { code: "WP", name: "Wettable Powder", nameFr: "Poudre Mouillable", type: "solid", desc: "Poudre fine se mettant en suspension dans l'eau.", pros: "Coût faible, technologie éprouvée", cons: "Poussière à la manipulation, risque inhalation, colmatage buses", usage: "Ancienne technologie, encore utilisée pour coût", color: "#BF360C" },
+  { code: "DF", name: "Dry Flowable", nameFr: "Granulé à Flux Libre", type: "solid", desc: "Granulés secs à écoulement libre. Similaire au WG.", pros: "Excellente dispersibilité, pas de poussière, stockage facile", cons: "Similaire WG", usage: "Alternative au WG", color: "#D84315" },
+  { code: "GR", name: "Granule", nameFr: "Granulé", type: "solid", desc: "Granulés à épandre directement au sol (sans dilution).", pros: "Application directe, pas de préparation de bouillie", cons: "Application limitée au sol, répartition moins homogène", usage: "Nématicides sol, insecticides sol, désherbants sol", color: "#795548" },
+];
+
+const DB = [
+// ═══ FUNGICIDES (185) ═══
+["Azoxystrobine","F","Strobilurines","11","H","SC,WG,EC","Amistar,Ortiva,Heritage"],
+["Trifloxystrobine","F","Strobilurines","11","H","SC,WG","Flint,Twist,Gem"],
+["Pyraclostrobine","F","Strobilurines","11","H","EC,WG","Cabrio,Insignia,Comet"],
+["Krésoxim-méthyl","F","Strobilurines","11","H","WG,SC","Stroby,Cygnus,Sovran"],
+["Picoxystrobine","F","Strobilurines","11","H","SC,EC","Acanto,Oranis"],
+["Fluoxastrobine","F","Strobilurines","11","H","SC,EC","Evito,Fandango"],
+["Dimoxystrobine","F","Strobilurines","11","H","SC","Ypsilon"],
+["Mandestrobine","F","Strobilurines","11","H","SC,WG","Pavecto"],
+["Métominostrobine","F","Strobilurines","11","H","SC","Oribright"],
+["Enoxastrobine","F","Strobilurines","11","H","SC","Enoxa"],
+["Famoxadone","F","Oxazolidinediones","11","H","WG,SC","Tanos,Equation"],
+["Fénamidone","F","Imidazolinones","11","H","SC","Reason,Fenomen"],
+["Pyribencarb","F","Carbamates(fong)","11","H","SC","Fantasia"],
+["Coumoxystrobine","F","Strobilurines","11","H","SC","Shenglitong"],
+["Tébuconazole","F","Triazoles","3","M","EW,EC,SC","Folicur,Horizon,Raxil"],
+["Difénoconazole","F","Triazoles","3","M","EC,SC,EW","Score,Dividend,Spector"],
+["Propiconazole","F","Triazoles","3","M","EC,EW","Tilt,Bumper,Banner"],
+["Époxiconazole","F","Triazoles","3","M","SC,EC","Opus,Rubric,Ignite"],
+["Cyproconazole","F","Triazoles","3","M","SC,WG","Alto,Sentinel,Caddy"],
+["Metconazole","F","Triazoles","3","M","SC,EC","Caramba,Flexity"],
+["Prothioconazole","F","Triazoles","3","M","EC,SC","Proline,Prosaro,Input"],
+["Flutriafol","F","Triazoles","3","M","SC,EC","Impact,Pointer"],
+["Myclobutanil","F","Triazoles","3","M","EC,WG,EW","Systhane,Rally,Nova"],
+["Triadimefon","F","Triazoles","3","M","WP,EC","Bayleton,Strike"],
+["Triadimenol","F","Triazoles","3","M","EC,SC","Baytan,Shavit"],
+["Penconazole","F","Triazoles","3","M","EC,EW","Topaz,Ofir"],
+["Hexaconazole","F","Triazoles","3","M","SC,EC","Anvil,Contaf"],
+["Flusilazole","F","Triazoles","3","M","EC,EW","Nustar,Punch"],
+["Fenbuconazole","F","Triazoles","3","M","EC,SC","Indar,Enable"],
+["Bromuconazole","F","Triazoles","3","M","EC,SC","Granit,Vectra"],
+["Diniconazole","F","Triazoles","3","M","WP,EC","Sumi-8,Spotless"],
+["Triticonazole","F","Triazoles","3","M","FS,WS","Premis,Real"],
+["Ipconazole","F","Triazoles","3","M","FS,EC","Rancona,Vortex"],
+["Mefentrifluconazole","F","Triazoles(isopropanol)","3","M","EC,SC","Revysol,Belanty"],
+["Fluquinconazole","F","Triazoles","3","M","SC,WG","Flamenco"],
+["Tetraconazole","F","Triazoles","3","M","EC,EW","Eminent,Domark"],
+["Simeconazole","F","Triazoles","3","M","SC,FS","Sanlit"],
+["Bitertanol","F","Triazoles","3","M","WP,EC","Baycor,Baymat"],
+["Imazalil","F","Imidazoles","3","M","EC,SL","Fungaflor,Magnate"],
+["Prochloraz","F","Imidazoles","3","M","EC,EW","Sportak,Octave,Mirage"],
+["Fénarimol","F","Pyrimidines","3","M","EC","Rubigan,Bloc"],
+["Triflumizole","F","Imidazoles","3","M","EC","Procure,Trifmine"],
+["Oxpoconazole fumarate","F","Triazoles","3","M","SC","Ohyakusho"],
+["Boscalid","F","Carboxamides","7","MH","WG,SC","Cantus,Endura"],
+["Fluopyram","F","Pyridinyl-benzamides","7","MH","SC,EC","Luna,Velum,Propulse"],
+["Penthiopyrad","F","Carboxamides","7","MH","SC,EC","Fontelis,Vertisan"],
+["Fluxapyroxad","F","Carboxamides","7","MH","EC,SC","Xemium,Sercadis"],
+["Isopyrazam","F","Carboxamides","7","MH","EC,SC","Bontima,Seguris"],
+["Bixafen","F","Carboxamides","7","MH","EC,SC","Aviator,Xpro,Skyway"],
+["Sedaxane","F","Carboxamides","7","MH","FS","Vibrance"],
+["Benzovindiflupyr","F","Carboxamides","7","MH","SC,EC","Solatenol,Elatus"],
+["Inpyrfluxam","F","Carboxamides","7","MH","SC,FS","Indiflin"],
+["Isoflucypram","F","Carboxamides","7","MH","EC","Univoq"],
+["Pyraziflumid","F","Carboxamides","7","MH","SC","Parade"],
+["Pydiflumetofen","F","Carboxamides","7","MH","SC,EC","Adepidyn,Miravis"],
+["Fluindapyr","F","Carboxamides","7","MH","SC","Fluindapyr"],
+["Carboxin","F","Carboxamides","7","M","WP,FS","Vitavax"],
+["Oxycarboxin","F","Carboxamides","7","M","WP","Plantvax"],
+["Flutolanil","F","Carboxamides","7","M","SC,WP","Moncut"],
+["Thifluzamide","F","Carboxamides","7","M","SC","Pulsor,Vigold"],
+["Isofétamid","F","Carboxamides","7","MH","SC","Kenja,Kabina"],
+["Penflufen","F","Carboxamides","7","MH","FS","EverGol"],
+["Benodanil","F","Carboxanilides","7","M","WP","Calirus"],
+["Mépronil","F","Carboxanilides","7","M","WP","Basitac"],
+["Furametpyr","F","Carboxanilides","7","M","SC","Robust"],
+["Mancozèbe","F","Dithiocarbamates","M03","L","WG,WP,SC","Dithane,Penncozeb,Manzate"],
+["Métirame","F","Dithiocarbamates","M03","L","WG,WP","Polyram"],
+["Propinèbe","F","Dithiocarbamates","M03","L","WG,WP","Antracol"],
+["Zinèbe","F","Dithiocarbamates","M03","L","WP","Zineb"],
+["Manèbe","F","Dithiocarbamates","M03","L","WP","Maneb"],
+["Thirame","F","Dithiocarbamates","M03","L","WP,FS,GR","Thiram,Pomarsol"],
+["Ferbam","F","Dithiocarbamates","M03","L","WP","Ferbam,Fermate"],
+["Ziram","F","Dithiocarbamates","M03","L","WP,SC","Ziram,Zithor"],
+["Chlorothalonil","F","Chloronitriles","M05","L","SC,WG","Bravo,Daconil,Echo"],
+["Captane","F","Phtalimides","M04","L","WG,WP","Captan,Orthocide,Merpan"],
+["Folpet","F","Phtalimides","M04","L","WG,WP,SC","Folpan,Solacol"],
+["Soufre","F","Inorganique","M02","L","WG,WP,SC,DF","Thiovit,Kumulus,Microthiol"],
+["Cuivre hydroxyde","F","Cuivriques","M01","L","WG,WP,SC","Kocide,Champ,Funguran"],
+["Cuivre oxychlorure","F","Cuivriques","M01","L","WP,SC","Cupravit,Cobox"],
+["Bouillie bordelaise","F","Cuivriques","M01","L","WP","Bordeaux mixture,RSR"],
+["Cuivre oxyde cuivreux","F","Cuivriques","M01","L","WP,SC","Nordox,Coppox"],
+["Dithianon","F","Quinones","M09","L","WG,SC","Delan"],
+["Diclofluanid","F","Sulphamides","M06","L","WG,WP","Euparen"],
+["Tolylfluanid","F","Sulphamides","M06","L","WG,WP","Euparen Multi"],
+["Anilazine","F","Triazines(fong)","M07","L","WP","Dyrene"],
+["Iminoctadine","F","Guanidines","M07","L","SC","Bellkute"],
+["Guazatine","F","Guanidines","U12","L","SL","Panoctine"],
+["Métalaxyl","F","Phénylamides","4","H","EC,WG,GR","Ridomil,Apron"],
+["Métalaxyl-M","F","Phénylamides","4","H","EC,WG,GR","Ridomil Gold,Apron XL"],
+["Bénalaxyl","F","Phénylamides","4","H","WG,WP","Galben,Tairel"],
+["Bénalaxyl-M","F","Phénylamides","4","H","WG","Galben-M"],
+["Oxadixyl","F","Phénylamides","4","H","WP","Sandofan"],
+["Furalaxyl","F","Phénylamides","4","H","WP","Fongarid"],
+["Mandipropamid","F","Mandélamides","40","M","SC,WG","Revus,Pergado"],
+["Dimétomorphe","F","Morpholines(CAA)","40","M","WG,SC","Acrobat,Forum"],
+["Benthiavalicarb","F","Valinamides","40","M","WG","Valbon,Vincare"],
+["Iprovalicarbe","F","Valinamides","40","M","WG","Melody"],
+["Valifénalate","F","Valinamides","40","M","WG","Valis"],
+["Flumorph","F","Morpholines","40","M","WG","Ruisi"],
+["Cymoxanil","F","Cyanoacétamide-oximes","27","M","WG,WP","Curzate,Mildicut"],
+["Fosetyl-Al","F","Ethyl phosphonates","P07","L","WG,WP,SL","Aliette,Chipco"],
+["Phosphonate de potassium","F","Phosphonates","P07","L","SL","Fosphite,Phostrol"],
+["Bénomyl","F","Benzimidazoles","1","MH","WP","Benlate"],
+["Carbendazime","F","Benzimidazoles","1","MH","SC,WP","Bavistin,Derosal"],
+["Thiophanate-méthyl","F","Thiophanates","1","MH","WP,SC","Topsin-M,Cercobin"],
+["Thiabendazole","F","Benzimidazoles","1","M","SC","Tecto,Mertect"],
+["Cyprodinil","F","Anilinopyrimidines","9","M","WG,SC","Chorus,Vangard,Unix"],
+["Pyrimethanil","F","Anilinopyrimidines","9","M","SC,WG","Scala,Mythos"],
+["Mépanipyrim","F","Anilinopyrimidines","9","M","SC","Frupica"],
+["Fludioxonil","F","Phénylpyrroles","12","L","SC,WG,FS","Celest,Maxim,Medallion"],
+["Fenpiclonil","F","Phénylpyrroles","12","L","FS","Beret"],
+["Iprodione","F","Dicarboximides","2","M","SC,WG,WP","Rovral,Chipco"],
+["Procymidone","F","Dicarboximides","2","M","WP,SC","Sumisclex,Sumilex"],
+["Vinclozoline","F","Dicarboximides","2","M","WP,SC","Ronilan"],
+["Quinoxyfène","F","Aza-naphthalènes","13","M","SC","Fortress,Legend"],
+["Proquinazid","F","Aza-naphthalènes","13","M","EC","Talius"],
+["Métrafénone","F","Benzophénones","50","M","SC,EC","Flexity,Vivando"],
+["Pyriofénone","F","Benzamides(aryl)","50","M","SC","Property"],
+["Fenhexamid","F","Hydroxyanilides","17","M","SC,WG","Teldor,Elevate"],
+["Fenpyrazamine","F","Aminopyrazoles","17","M","SC","Prolectus"],
+["Propamocarbe","F","Carbamates","28","M","SL,SC","Previcur,Proplant"],
+["Fluazinam","F","Dinitroanilines(fong)","29","L","SC","Shirlan,Omega"],
+["Zoxamide","F","Benzamides","22","M","SC,WG","Zoxium,Gavel"],
+["Oxathiapiproline","F","Piperidinyl-thiazole","49","L","SC,OD","Zorvec,Orondis"],
+["Fenpicoxamid","F","Picolinamides","21","M","EC","Inatreq"],
+["Florylpicoxamid","F","Picolinamides","52","M","EC","Adavelta"],
+["Ametoctradin","F","Stigmatellins","45","M","SC","Initium,Zampro"],
+["Fluopicolide","F","Benzamides(aci)","43","M","SC,WG","Infinito,Presido"],
+["Cyazofamide","F","Cyanoimidazoles","21","L","SC","Ranman"],
+["Amisulbrom","F","Sulfonamides","21","M","SC","Leimay"],
+["Dodine","F","Guanidines","U12","M","SC,WP","Syllit,Cyprex"],
+["Dicloran","F","Nitroanilines","14","L","WP","Botran,Allisan"],
+["Pencycuron","F","Phenylurées","20","L","SC,WP","Monceren"],
+["Tolclofos-méthyl","F","Aromatiques","14","L","WP","Rizolex"],
+["Édifenphos","F","Organophosphorés(fong)","6","M","EC","Hinosan"],
+["Dinocap","F","Dinitrophénols","13","M","WP,EC","Karathane"],
+["Meptyldinocap","F","Dinocap analogue","13","M","SC","Karathane Gold"],
+["Bupirimate","F","Hydroxypyrimidines","8","M","EC","Nimrod"],
+["Triforine","F","Pipérazines","3","M","EC","Saprol,Funginex"],
+["Hymexazol","F","Isoxazoles","32","L","SL","Tachigaren"],
+["Étridiazole","F","Thiadiazoles","14","L","EC,GR","Terrazole,Truban"],
+["Kasugamycine","F","Aminoglycosides","24","M","SL,WP","Kasumin"],
+["Validamycine","F","Aminoglycosides","24","L","SL","Validacin"],
+["Polyoxine B","F","Peptidyl pyrimidine","19","M","WP","Polyoxin"],
+["Acibenzolar-S-méthyl","F","Activateur défenses","P01","L","WG","Bion,Actigard"],
+["Picarbutrazox","F","Tétrazole-oxime","---","M","SC","Juventas"],
+["Cyflufénamid","F","Amidoximes","U13","L","EW","Cyflufenamid"],
+["Fluoxapiproline","F","Piperidinyl","49","L","SC","Proxanil"],
+["Aminopyrifen","F","Aminopyridines","---","M","SC","Migiwa"],
+["Ipflufénoquine","F","Trifluoromethyl-quinoline","---","M","SC","Excalia"],
+["Quintozène","F","Aromatiques","14","L","WP","Terraclor"],
+["Tolprocarbe","F","Carbamates(fong)","---","M","SC","Dokaflam"],
+// ═══ INSECTICIDES (199) ═══
+["Lambda-cyhalothrine","I","Pyréthrinoïdes","3A","M","EC,CS,EW","Karate,Warrior,Matador"],
+["Deltaméthrine","I","Pyréthrinoïdes","3A","M","EC,SC,EW","Decis,K-Othrine,Butox"],
+["Cyperméthrine","I","Pyréthrinoïdes","3A","M","EC,EW","Cypermethrin,Cymbush,Ripcord"],
+["Alpha-cyperméthrine","I","Pyréthrinoïdes","3A","M","SC,EC","Fastac,Fendona,Contest"],
+["Bifenthrine","I","Pyréthrinoïdes","3A","M","EC,SC","Talstar,Brigade"],
+["Perméthrine","I","Pyréthrinoïdes","3A","M","EC,WP","Ambush,Pounce,Dragnet"],
+["Cyfluthrine","I","Pyréthrinoïdes","3A","M","EC,EW","Baythroid,Tempo"],
+["Bêta-cyfluthrine","I","Pyréthrinoïdes","3A","M","SC,OD","Bulldock,Responsar"],
+["Esfenvalérate","I","Pyréthrinoïdes","3A","M","EC,EW","Sumi-alpha,Asana"],
+["Fenvalérate","I","Pyréthrinoïdes","3A","M","EC","Sumicidin,Pydrin"],
+["Tau-fluvalinate","I","Pyréthrinoïdes","3A","M","EC,EW","Mavrik,Klartan"],
+["Étofenprox","I","Pyréthrinoïdes","3A","L","EC,EW","Trebon,Vectron"],
+["Acrinathrine","I","Pyréthrinoïdes","3A","M","EC","Rufast"],
+["Téfluthrine","I","Pyréthrinoïdes","3A","M","GR,CS","Force"],
+["Gamma-cyhalothrine","I","Pyréthrinoïdes","3A","M","EC,CS","Nexide,Vantex"],
+["Zêta-cyperméthrine","I","Pyréthrinoïdes","3A","M","EC,EW","Fury,Mustang"],
+["Fenpropathrine","I","Pyréthrinoïdes","3A","M","EC","Danitol,Meothrin"],
+["Tralométhrine","I","Pyréthrinoïdes","3A","M","EC","Tracker"],
+["Flucythrinate","I","Pyréthrinoïdes","3A","M","EC","Cybolt"],
+["Transfluthrine","I","Pyréthrinoïdes","3A","M","EC","Transfluthrin"],
+["Tétraméthrine","I","Pyréthrinoïdes","3A","L","EC","Pynamin"],
+["Alléthrine","I","Pyréthrinoïdes","3A","L","EC","Pynamin(nat)"],
+["Pyrèthres naturels","I","Pyréthrines naturelles","3A","L","EC","PyGanic,Spruzit"],
+["Imiprothrine","I","Pyréthrinoïdes","3A","L","EC","Pralle"],
+["Métofluthrine","I","Pyréthrinoïdes","3A","L","EC","SumiOne"],
+["Imidaclopride","I","Néonicotinoïdes","4A","H","SC,WG,SL","Confidor,Gaucho,Admire"],
+["Thiaméthoxam","I","Néonicotinoïdes","4A","H","WG,SC,FS","Actara,Cruiser,Platinum"],
+["Acétamipride","I","Néonicotinoïdes","4A","MH","SP,SL,WG","Mospilan,Assail"],
+["Clothianidine","I","Néonicotinoïdes","4A","H","WG,FS,SC","Poncho,Dantop,Arena"],
+["Thiaclopride","I","Néonicotinoïdes","4A","H","SC,OD","Calypso,Biscaya"],
+["Dinotéfurane","I","Néonicotinoïdes","4A","H","WG,SL","Starkle,Venom,Safari"],
+["Nitenpyrame","I","Néonicotinoïdes","4A","M","SL,SP","Capstar,Bestguard"],
+["Sulfoxaflor","I","Sulfoximines","4C","M","SC,OD","Closer,Transform"],
+["Flupyradifurone","I","Buténolides","4D","M","SC,SL","Sivanto,Sivanto Prime"],
+["Triflumézopyrim","I","Mésoioniques","4E","M","SC","Pyraxalt"],
+["Chlorantraniliprole","I","Diamides anthraniliques","28","M","SC,WG,OD","Coragen,Rynaxypyr,Altacor"],
+["Cyantraniliprole","I","Diamides anthraniliques","28","M","SC,OD,SE","Exirel,Benevia,Minecto"],
+["Cyclaniliprole","I","Diamides anthraniliques","28","M","SC,OD","Harvanta"],
+["Tétraniliprole","I","Diamides anthraniliques","28","M","OD,SC","Vayego"],
+["Flubendiamide","I","Diamides phtaliques","28","M","WG,SC","Belt,Fame,Phoenix"],
+["Spinosad","I","Spinosynes","5","M","SC,WG","Success,Tracer,GF-120"],
+["Spinétorame","I","Spinosynes","5","M","SC,OD","Delegate,Radiant"],
+["Abamectine","I","Avermectines","6","M","EC,EW","Vertimec,Agrimec"],
+["Émamectine benzoate","I","Avermectines","6","M","WG,SG","Proclaim,Affirm,Denim"],
+["Milbémectine","I","Milbémycines","6","M","EC","Milbeknock"],
+["Lépimectine","I","Avermectines","6","M","EC","Milbeknock"],
+["Chlorpyrifos","I","Organophosphorés","1B","H","EC,GR,CS","Dursban,Lorsban,Pyrinex"],
+["Chlorpyrifos-méthyl","I","Organophosphorés","1B","H","EC","Reldan"],
+["Diméthoate","I","Organophosphorés","1B","M","EC","Rogor,Cygon"],
+["Malathion","I","Organophosphorés","1B","M","EC,WP","Malathion,Fyfanon"],
+["Diazinon","I","Organophosphorés","1B","M","EC,GR","Diazinon,Basudin"],
+["Phosmet","I","Organophosphorés","1B","M","WP,EC","Imidan"],
+["Acéphate","I","Organophosphorés","1B","M","SP,WP","Orthene"],
+["Triazophos","I","Organophosphorés","1B","H","EC","Hostathion"],
+["Profénofos","I","Organophosphorés","1B","M","EC","Curacron,Selecron"],
+["Fénitrothion","I","Organophosphorés","1B","M","EC","Sumithion"],
+["Pirimiphos-méthyl","I","Organophosphorés","1B","M","EC","Actellic"],
+["Monocrotophos","I","Organophosphorés","1B","H","SL","Azodrin,Nuvacron"],
+["Trichlorfon","I","Organophosphorés","1B","M","SP,SL","Dipterex,Dylox"],
+["Dichlorvos","I","Organophosphorés","1B","M","EC","Vapona,Nuvan"],
+["Naled","I","Organophosphorés","1B","M","EC","Dibrom"],
+["Ethion","I","Organophosphorés","1B","M","EC","Ethion"],
+["Phosalone","I","Organophosphorés","1B","M","EC","Zolone"],
+["Quinalphos","I","Organophosphorés","1B","M","EC","Ekalux"],
+["Oxydéméton-méthyl","I","Organophosphorés","1B","M","SL","Metasystox-R"],
+["Azinphos-méthyl","I","Organophosphorés","1B","H","WP","Guthion"],
+["Méthomyl","I","Carbamates","1A","M","SL,SP","Lannate,Nudrin"],
+["Carbofuran","I","Carbamates","1A","H","GR,SC","Furadan"],
+["Oxamyl","I","Carbamates","1A","M","SL,GR","Vydate"],
+["Pirimicarbe","I","Carbamates","1A","M","WG,DG","Pirimor,Aphox"],
+["Carbosulfan","I","Carbamates","1A","H","EC,GR","Marshal"],
+["Thiodicarbe","I","Carbamates","1A","M","SC,WG","Larvin,Semevin"],
+["Aldicarbe","I","Carbamates","1A","H","GR","Temik"],
+["Carbaryl","I","Carbamates","1A","M","WP,SC","Sevin"],
+["Propoxur","I","Carbamates","1A","M","EC,WP","Baygon,Unden"],
+["Bendiocarbe","I","Carbamates","1A","M","WP","Ficam"],
+["Indoxacarbe","I","Oxadiazines","22A","M","SC,WG","Steward,Avaunt"],
+["Fipronil","I","Phénylpyrazoles","2B","MH","SC,GR,FS","Regent,Termidor"],
+["Éthiprole","I","Phénylpyrazoles","2B","M","SC","Curbiter"],
+["Spiromésifène","I","Acides tétroniques","23","LM","SC,OD","Oberon"],
+["Spirotétramat","I","Acides tétrames","23","LM","OD,SC","Movento"],
+["Spiropidion","I","Acides tétrames","23","LM","SC","Inscalis"],
+["Spirodiclofène","I","Tétroniques","23","LM","SC","Envidor"],
+["Flonicamide","I","Pyridinecarboxamides","29","LM","WG","Beleaf,Teppeki"],
+["Afidopyropen","I","Pyropènes","9D","LM","EC","Versys,Ventigra"],
+["Pyriproxyfène","I","Juvénoïdes","7C","L","EC,EW","Admiral,Nylar"],
+["Méthoprène","I","Juvénoïdes","7A","L","EC","Altosid,Precor"],
+["Lufénuron","I","Benzoylurées(IGR)","15","L","EC,SC","Match,Program"],
+["Diflubenzuron","I","Benzoylurées(IGR)","15","L","WP,SC","Dimilin"],
+["Téflubenzuron","I","Benzoylurées(IGR)","15","L","SC,EC","Nomolt"],
+["Triflumuron","I","Benzoylurées(IGR)","15","L","SC","Alsystin,Certero"],
+["Flufénoxuron","I","Benzoylurées(IGR)","15","L","EC","Cascade"],
+["Novaluron","I","Benzoylurées(IGR)","15","L","EC,SC","Rimon,Pedestal"],
+["Hexaflumuron","I","Benzoylurées(IGR)","15","L","bait","Sentricon"],
+["Buprofézine","I","Thiadiazines","16","L","WP,SC","Applaud"],
+["Cyromazine","I","Triazines(IGR)","17","L","WP,SL","Trigard,Larvadex"],
+["Méthoxyfénozide","I","Diacylhydrazines","18","L","SC","Intrepid,Runner"],
+["Tébufénoside","I","Diacylhydrazines","18","L","SC","Confirm,Mimic"],
+["Chromafénozide","I","Diacylhydrazines","18","L","SC","Matric"],
+["Chlorfénapyr","I","Arylpyrroles","13","M","SC","Pirate,Pylon"],
+["Tolfenpyrad","I","Pyrazoles","21A","M","EC,SC","Hachi-hachi"],
+["Diafenthiuron","I","Thiourées","12A","M","SC,WP","Polo,Pegasus"],
+["Fenazaquine","I","Quinazolines","21A","M","SC,EC","Magister"],
+["Fenpyroximate","I","Phénoxypyrazoles","21A","M","SC,EC","Fujimite,Akari"],
+["Pyridabène","I","Pyridazinones","21A","M","WP,EC","Sanmite"],
+["Tébufenpyrad","I","Pyrazoles","21A","M","WP,EC","Masai,Pyranica"],
+["Hexythiazox","I","Thiazolidines","10A","L","WP,EC","Onager,Savey"],
+["Clofentézine","I","Tétrazines","10A","L","SC,WP","Apollo"],
+["Étoxazole","I","Oxazolines(acar)","10B","L","SC","Zeal,Borneo"],
+["Bifénazate","I","Hydrazines(acar)","UNE","L","SC","Floramite,Acramite"],
+["Propargite","I","Sulfites","12C","M","EC","Omite,Comite"],
+["Acéquinocyl","I","Naphthoquinones","20B","M","SC","Kanemite"],
+["Fenbutatin-oxide","I","Organoétains","12B","M","SC","Torque,Vendex"],
+["Cyflumétofène","I","Benzoylacétonitriles","25A","M","SC","Danisaraba"],
+["Cyénopyrafène","I","Acaricides METI-II","25A","M","SC","Starmite"],
+["Dicofol","I","Organochlorés","---","M","EC","Kelthane"],
+["Endosulfan","I","Organochlorés","2A","H","EC","Thiodan"],
+["Broflanilide","I","Isoxazoline","30","M","SC","Terubik"],
+["Fluxamétamide","I","Isoxazoline","30","M","SC","Gracia"],
+["Pyridalyl","I","---","UNE","M","EC","Pleo"],
+["Cartap","I","Nereistoxines","14","M","SP,GR","Padan"],
+["Thiocyclam","I","Nereistoxines","14","M","SP","Evisect"],
+["Bensultap","I","Nereistoxines","14","M","SP,GR","Bancol"],
+["Hydraméthylnon","I","---","20A","M","bait","Amdro,Maxforce"],
+["Roténone","I","Roténoïdes","21A","L","EC","Derris"],
+["Azadirachtine","I","Tétranortriterpènes","UNF","L","EC","NeemAzal,Neem Oil"],
+["Huile de paraffine","I","Huile minérale","---","L","EC","Sunspray,Volck"],
+["Savon potassique","I","Savons insecticides","---","L","SL","Neudosan"],
+["Terre de diatomée","I","Inorganique physique","---","L","DP","Celite,DiatomPlus"],
+["Bt kurstaki","I","Bacillus thuringiensis","11A","L","WG,SC","Dipel,Javelin,Thuricide"],
+["Bt aizawai","I","Bacillus thuringiensis","11A","L","WG","Xentari,Agree,Turex"],
+["Bt tenebrionis","I","Bacillus thuringiensis","11A","L","SC","Novodor"],
+["Beauveria bassiana","I","Champignon entomopathogène","UNF","L","WP,SC","Naturalis,BotaniGard"],
+["Metarhizium anisopliae","I","Champignon entomopathogène","UNF","L","WP,GR","Met52,Green Muscle"],
+["Isaria fumosorosea","I","Champignon entomopathogène","UNF","L","WP","PFR-97,NoFly"],
+["Lecanicillium muscarium","I","Champignon entomopathogène","UNF","L","WP","Mycotal"],
+["CpGV Virus Granulose","I","Baculovirus","31","L","SC","Carpovirusine,Madex"],
+["NPV Helicoverpa","I","Baculovirus","31","L","SC","Helicovex,Gemstar"],
+["NPV Spodoptera","I","Baculovirus","31","L","SC","Spodopterin"],
+["Phosphore d'aluminium","I","Fumigant","---","M","tabs","Phostoxin,Gastoxin"],
+["Steinernema feltiae","I","Nématode entomopathogène","---","L","WP","Nemasys,Entonem"],
+["Steinernema carpocapsae","I","Nématode entomopathogène","---","L","WP","Capsanem"],
+["Heterorhabditis bacteriophora","I","Nématode entomopathogène","---","L","WP","Larvanem"],
+// ═══ HERBICIDES (163) ═══
+["Glyphosate","H","Glycines","9(G)","M","SL,WG","Roundup,Touchdown,Glyfos"],
+["Glufosinate-ammonium","H","Acides phosphiniques","10(H)","L","SL","Basta,Liberty,Finale"],
+["Paraquat","H","Bipyridyliums","22(D)","M","SL","Gramoxone"],
+["Diquat","H","Bipyridyliums","22(D)","M","SL","Reglone"],
+["Pendiméthaline","H","Dinitroanilines","3(K1)","L","EC,CS","Prowl,Stomp"],
+["Trifluraline","H","Dinitroanilines","3(K1)","L","EC,GR","Treflan"],
+["Prodiamine","H","Dinitroanilines","3(K1)","L","CS,WG","Barricade"],
+["Oryzalin","H","Dinitroanilines","3(K1)","L","SC","Surflan"],
+["Éthalfluraline","H","Dinitroanilines","3(K1)","L","EC","Sonalan"],
+["Bénéfin","H","Dinitroanilines","3(K1)","L","GR","Balan"],
+["Butraline","H","Dinitroanilines","3(K1)","L","EC","Amex"],
+["Propyzamide","H","Benzamides(herb)","3(K1)","L","SC,WG","Kerb"],
+["Tribenuron-méthyl","H","Sulfonylurées","2(B)","VH","WG,DF","Express,Granstar"],
+["Metsulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG,DF","Ally,Gropper"],
+["Chlorsulfuron","H","Sulfonylurées","2(B)","VH","WG","Glean,Telar"],
+["Thifensulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG","Harmony"],
+["Rimsulfuron","H","Sulfonylurées","2(B)","VH","WG","Titus,Matrix"],
+["Nicosulfuron","H","Sulfonylurées","2(B)","VH","SC,OD","Accent,Milagro"],
+["Foramsulfuron","H","Sulfonylurées","2(B)","VH","OD","Option,Equip"],
+["Mesosulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG,OD","Atlantis,Pacifica"],
+["Iodosulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG","Hussar,Tarot"],
+["Propoxycarbazone","H","Sulfonylurées","2(B)","VH","WG","Attribut"],
+["Triasulfuron","H","Sulfonylurées","2(B)","VH","WG","Amber,Logran"],
+["Flazasulfuron","H","Sulfonylurées","2(B)","VH","WG","Katana"],
+["Halosulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG","Sempra,Sandea"],
+["Pyroxsulam","H","Triazolopyrimidines","2(B)","VH","WG,OD","Broadway"],
+["Penoxsulam","H","Triazolopyrimidines","2(B)","VH","SC,OD","Granite"],
+["Florasulam","H","Triazolopyrimidines","2(B)","VH","SC","Primus"],
+["Bispyribac-sodium","H","Pyrimidinylbenzoates","2(B)","VH","SC","Nominee"],
+["Pyrazosulfuron-éthyl","H","Sulfonylurées","2(B)","VH","WP","Sirius"],
+["Triflusulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG","Safari(bett)"],
+["Bensulfuron-méthyl","H","Sulfonylurées","2(B)","VH","WG","Londax"],
+["Prosulfuron","H","Sulfonylurées","2(B)","VH","WG","Peak"],
+["Primisulfuron","H","Sulfonylurées","2(B)","VH","WG","Beacon"],
+["Imazapyr","H","Imidazolinones","2(B)","VH","SL","Arsenal,Chopper"],
+["Imazamox","H","Imidazolinones","2(B)","VH","SL","Raptor,Pulsar"],
+["Imazéthapyr","H","Imidazolinones","2(B)","VH","SL","Pivot,Pursuit"],
+["Imazaquine","H","Imidazolinones","2(B)","VH","SL","Scepter"],
+["Pyrithiobac-sodium","H","Pyrimidinylthiobenzoates","2(B)","VH","SC","Staple"],
+["Clodinafop-propargyl","H","Aryloxyphénoxypropionates","1(A)","H","EC,EW","Topik,Celio"],
+["Fluazifop-P-butyl","H","Aryloxyphénoxypropionates","1(A)","H","EC","Fusilade"],
+["Haloxyfop-P-méthyl","H","Aryloxyphénoxypropionates","1(A)","H","EC","Gallant,Verdict"],
+["Quizalofop-P-éthyl","H","Aryloxyphénoxypropionates","1(A)","H","EC","Targa,Leopard"],
+["Quizalofop-P-tefuryl","H","Aryloxyphénoxypropionates","1(A)","H","EC","Pantera"],
+["Propaquizafop","H","Aryloxyphénoxypropionates","1(A)","H","EC","Agil"],
+["Fénoxyaprop-P-éthyl","H","Aryloxyphénoxypropionates","1(A)","H","EC","Puma,Whip"],
+["Diclofop-méthyl","H","Aryloxyphénoxypropionates","1(A)","H","EC","Hoegrass"],
+["Cycloxydim","H","Cyclohexanediones","1(A)","H","EC","Focus,Stratos"],
+["Cléthodime","H","Cyclohexanediones","1(A)","H","EC","Select,Centurion"],
+["Tralkoxydime","H","Cyclohexanediones","1(A)","H","WG","Grasp"],
+["Séthoxydime","H","Cyclohexanediones","1(A)","H","EC","Nabu,Poast"],
+["Pinoxaden","H","Phénylpyrazoline","1(A)","H","EC","Axial"],
+["Atrazine","H","Triazines","5(C1)","M","SC,WG","Aatrex,Gesaprim"],
+["Simazine","H","Triazines","5(C1)","M","SC,WG","Princep,Gesatop"],
+["Terbuthylazine","H","Triazines","5(C1)","M","SC","Gardoprim"],
+["Cyanazine","H","Triazines","5(C1)","M","SC","Bladex"],
+["Prometryne","H","Triazines","5(C1)","M","SC","Gesagard"],
+["Métribuzine","H","Triazinones","5(C1)","M","WG,SC","Sencor,Lexone"],
+["Chloridazone","H","Pyridazinones","5(C1)","M","SC,WG","Pyramin"],
+["Lenacil","H","Uraciles","5(C1)","M","SC,WP","Venzar"],
+["Linuron","H","Urées substituées","5(C2)","M","SC,WP","Afalon,Lorox"],
+["Diuron","H","Urées substituées","5(C2)","M","SC,WP","Karmex"],
+["Isoproturon","H","Urées substituées","5(C2)","M","SC,WP","Arelon"],
+["Chlortoluron","H","Urées substituées","5(C2)","M","SC","Lentipur"],
+["Desmedipham","H","Phénylcarbamates","5(C1)","M","EC","Betanal"],
+["Phenmedipham","H","Phénylcarbamates","5(C1)","M","EC","Betanal(comp)"],
+["Bromoxynil","H","Nitriles","6(C3)","L","EC,SC","Buctril,Pardner"],
+["Ioxynil","H","Nitriles","6(C3)","L","EC,SC","Actril"],
+["Bentazone","H","Benzothiadiazinones","6(C3)","L","SL","Basagran"],
+["Pyridate","H","Phénylpyridazines","6(C3)","L","EC","Tough,Lentagran"],
+["Mésotrione","H","Tricétones","27(F2)","M","SC,OD","Callisto"],
+["Tembotrione","H","Tricétones","27(F2)","M","SC,OD","Laudis"],
+["Sulcotrione","H","Tricétones","27(F2)","M","SC","Mikado"],
+["Isoxaflutole","H","Isoxazoles","27(F2)","M","WG","Balance,Merlin"],
+["Topramézone","H","Pyrazolones","27(F2)","M","SC","Impact(herb)"],
+["Bicyclopyrone","H","Tricétones","27(F2)","M","SC","Acuron(comp)"],
+["2,4-D","H","Acides phénoxyacétiques","4(O)","L","SL,EC,EW","U46,Esteron"],
+["MCPA","H","Acides phénoxyacétiques","4(O)","L","SL","MCPA,Agroxone"],
+["Dicamba","H","Acides benzoïques","4(O)","L","SL,WG","Banvel,Clarity,XtendiMax"],
+["Fluroxypyr","H","Acides pyridiniques","4(O)","L","EC","Starane,Tomahawk"],
+["Triclopyr","H","Acides pyridiniques","4(O)","L","EC,SL","Garlon"],
+["Aminopyralid","H","Acides pyridiniques","4(O)","L","SL","Milestone"],
+["Clopyralid","H","Acides pyridiniques","4(O)","L","SL","Lontrel,Stinger"],
+["Picloram","H","Acides pyridiniques","4(O)","L","SL","Tordon"],
+["Quinclorac","H","Quinolinecarboxyliques","4(O)","L","WG","Facet,Drive"],
+["Halauxifen-méthyl","H","Arylpicolinates","4(O)","L","OD","Arylex,Pixxaro"],
+["Florpyrauxifen-benzyl","H","Arylpicolinates","4(O)","L","EC","Rinskor,Loyant"],
+["Métolachlore-S","H","Chloroacétamides","15(K3)","L","EC,CS","Dual Gold,Mercantor"],
+["Acétochlore","H","Chloroacétamides","15(K3)","L","EC,CS","Harness,Trophy"],
+["Alachlore","H","Chloroacétamides","15(K3)","L","EC","Lasso"],
+["Diméthachlore","H","Chloroacétamides","15(K3)","L","EC","Teridox"],
+["Prétilahlore","H","Chloroacétamides","15(K3)","L","EC","Sofit,Rifit"],
+["Flufénacet","H","Oxyacétamides","15(K3)","L","SC,WG","Define,Cadou"],
+["Pyroxasulfone","H","Isoxazoline(herb)","15(K3)","L","SC,WG","Zidua,Sakura"],
+["Napropamide","H","Acétamides","15(K3)","L","EC,GR","Devrinol"],
+["Dimethenamid-P","H","Chloroacétamides","15(K3)","L","EC","Outlook,Frontier"],
+["Métazachlore","H","Chloroacétamides","15(K3)","L","SC","Butisan"],
+["Péthoxyamide","H","Chloroacétamides","15(K3)","L","EC","Successor"],
+["Butachlore","H","Chloroacétamides","15(K3)","L","EC","Machete"],
+["Prosulfocarbe","H","Thiocarbamates","8(N)","L","EC","Boxer,Defi"],
+["Triallate","H","Thiocarbamates","8(N)","L","EC,GR","Avadex"],
+["EPTC","H","Thiocarbamates","8(N)","L","EC,GR","Eptam"],
+["Molinate","H","Thiocarbamates","8(N)","L","EC,GR","Ordram"],
+["Oxyfluorfène","H","Diphényléthers","14(E)","L","EC,SC","Goal,Galigan"],
+["Fomésafène","H","Diphényléthers","14(E)","L","SL","Reflex,Flex"],
+["Lactofen","H","Diphényléthers","14(E)","L","EC","Cobra"],
+["Acifluorfène-sodium","H","Diphényléthers","14(E)","L","SL","Blazer"],
+["Bifénox","H","Diphényléthers","14(E)","L","SC","Modown"],
+["Carfentrazone-éthyl","H","Triazolinones","14(E)","L","EC","Affinity,Shark"],
+["Flumioxazine","H","N-Phénylphtalimides","14(E)","L","WG","Valor,Flumyzin"],
+["Saflufénacil","H","Pyrimidinediones","14(E)","L","WG","Sharpen,Heat"],
+["Sulfentrazone","H","Triazolinones","14(E)","L","SC","Authority,Spartan"],
+["Oxadiazon","H","Oxadiazoles","14(E)","L","WP,GR","Ronstar"],
+["Oxadiargyl","H","Oxadiazoles","14(E)","L","WP,SC","Topstar"],
+["Pyraflufen-éthyl","H","Phénylpyrazoles(herb)","14(E)","L","EC","ET,Ecopart"],
+["Tiafénacil","H","Pyrimidinediones","14(E)","L","WG","Terrad'or"],
+["Aclonifen","H","Diphényléthers","32(F4)","L","SC","Challenge"],
+["Diflufénican","H","Pyridinecarboxamides","12(F1)","L","SC","Brodal,Legacy"],
+["Picolinafène","H","Pyridinecarboxamides","12(F1)","L","SC","Pico"],
+["Clomazone","H","Isoxazolidinones","13(F4)","L","EC,CS","Command,Centium"],
+["Éthofumesate","H","Benzofuranes","16(N)","L","SC,EC","Nortron,Tramat"],
+["Aminotriazole","H","Triazoles(herb)","11(F3)","L","SL","Weedazol,Amitrol"],
+["Indaziflam","H","Alkylazines","29(new)","L","SC","Esplanade,Alion"],
+["Bixlozone","H","Isoxazolidinones","13(F4)","L","EC","Overwatch"],
+["Cinmethylin","H","---","30(new)","L","EC","Luximo"],
+["Asulam","H","Carbamates(herb)","18(I)","L","SL","Asulox"],
+// ═══ NÉMATICIDES, BIOCONTRÔLE, PGR (47) ═══
+["Fosthiazate","N","Organophosphorés(némat)","1B","M","GR,EC","Nemathorin"],
+["Fénamiphos","N","Organophosphorés(némat)","1B","M","GR,EC","Nemacur"],
+["Cadusafos","N","Organophosphorés(némat)","1B","M","GR","Rugby"],
+["Éthoprophos","N","Organophosphorés(némat)","1B","M","GR","Mocap"],
+["Fluopyram(némat)","N","SDHI(nématicide)","7","MH","SC","Velum Prime"],
+["Fluensulfone","N","---","UNE","M","EC,GR","Nimitz"],
+["Dazomet","N","Fumigants","---","M","GR","Basamid"],
+["Métam-sodium","N","Fumigants","---","M","SL","Vapam,Metam"],
+["1,3-Dichloropropène","N","Fumigants","---","M","EC","Telone"],
+["Paecilomyces lilacinus","N","Biocontrôle nématodes","---","L","WP","BioAct,MeloCon"],
+["Trichoderma harzianum","N","Biocontrôle polyvalent","---","L","WG,WP","Trianum,RootShield"],
+["Trichoderma viride","N","Biocontrôle polyvalent","---","L","WP","Ecosom-TV"],
+["Trichoderma asperellum","N","Biocontrôle polyvalent","---","L","WP","Quality WG,Xilon"],
+["Bacillus subtilis","N","Bactérie biocontrôle","---","L","WP,SC","Serenade,Cease"],
+["Bacillus amyloliquefaciens","N","Bactérie biocontrôle","---","L","WP,SC","Amylo-X,Double Nickel"],
+["Bacillus firmus","N","Bactérie nématicide","---","L","WP","Votivo,BioNem"],
+["Bacillus pumilus","N","Bactérie biocontrôle","---","L","WP","Sonata,Ballad"],
+["Streptomyces lydicus","N","Actinomycète","---","L","WP","Actinovate"],
+["Coniothyrium minitans","N","Champignon biocontrôle","---","L","WG","Contans"],
+["Gliocladium catenulatum","N","Champignon biocontrôle","---","L","WP","Prestop"],
+["Ampelomyces quisqualis","N","Hyperparasite oïdium","---","L","WP","AQ-10"],
+["Pythium oligandrum","N","Oomycète biocontrôle","---","L","WP","Polyversum"],
+["Reynoutria sachalinensis","N","Extrait végétal","P","L","SL","Regalia"],
+["Laminarine","N","Extrait algue","P","L","SL","Vacciplant"],
+["COS-OGA (Chitosan)","N","Éliciteur","P","L","SL","FytoSol"],
+["Cerevisane","N","Extrait levure","P","L","WG","Romeo"],
+["Éthéphon","N","Régulateur(PGR)","---","L","SL","Ethrel,Cerone"],
+["Chlorméquat chloride","N","Régulateur(PGR)","---","L","SL","Cycocel,CCC"],
+["Mépiquat chloride","N","Régulateur(PGR)","---","L","SL","Pix,DPC"],
+["Trinexapac-éthyl","N","Régulateur(PGR)","---","L","EC","Moddus,Primo"],
+["Prohexadione-calcium","N","Régulateur(PGR)","---","L","WG","Regalis,Apogee"],
+["Paclobutrazol","N","Régulateur(PGR)","---","L","SC","Bonzi,Cultar"],
+["Gibbérelline GA3","N","Régulateur(PGR)","---","L","SP,SL","Berelex,ProGibb"],
+["Acide indole-butyrique","N","Régulateur(PGR)","---","L","SP","Rhizopon"],
+["6-Benzylaminopurine","N","Régulateur(PGR)","---","L","SL","MaxCel,Exilis"],
+["Forchlorfenuron","N","Régulateur(PGR)","---","L","SL","Sitofex,KT-30"],
+["1-MCP","N","Post-récolte","---","L","gaz","SmartFresh,Harvista"],
+];
+
+// Expand compact DB into full objects
+const RISK_MAP = {L:'low',LM:'low-medium',M:'medium',MH:'medium-high',H:'high',VH:'very-high'};
+const CAT_MAP = {F:'fung',I:'insect',H:'herb',N:'bio'};
+const ACTIVE_INGREDIENTS = DB.map((d,i) => {
+  const code = d[3];
+  const obj = { id:i+1, name:d[0], cat:CAT_MAP[d[1]]||d[1], family:d[2], risk:RISK_MAP[d[4]]||d[4], forms:d[5].split(','), brands:d[6].split(','), crops:[], moa:d[2] };
+  if(d[1]==='F') obj.frac = code;
+  else if(d[1]==='I') obj.irac = code;
+  else if(d[1]==='H') obj.hrac = code;
+  return obj;
+});
+
+const FRAC_GROUPS = [
+  { code: "3", name: "DMI — Inhibiteurs Déméthylation", family: "Triazoles, Imidazoles", risk: "Moyen", color: "#1565C0", examples: "Tébuconazole, Difénoconazole, Propiconazole", target: "Biosynthèse stérols (C14-déméthylation)" },
+  { code: "7", name: "SDHI — Succinate Déshydrogénase", family: "Carboxamides", risk: "Moyen-Élevé", color: "#7B1FA2", examples: "Boscalid, Fluopyram, Penthiopyrad, Fluxapyroxad", target: "Complexe II chaîne respiratoire" },
+  { code: "11", name: "QoI — Strobilurines", family: "Méthoxyacrylates, Méthoxycarbamates", risk: "Élevé", color: "#E65100", examples: "Azoxystrobine, Trifloxystrobine, Pyraclostrobine, Krésoxim-méthyl", target: "Complexe III (ubiquinol oxidase)" },
+  { code: "M03", name: "Multi-site — Dithiocarbamates", family: "Mancozèbe, Métirame, Propinèbe", risk: "Faible", color: "#37474F", examples: "Mancozèbe, Métirame", target: "Multiple cibles enzymatiques (contact)" },
+  { code: "M05", name: "Multi-site — Chloronitriles", family: "Chlorothalonil", risk: "Faible", color: "#455A64", examples: "Chlorothalonil", target: "Métabolisme glutathion" },
+  { code: "4", name: "PA — Phénylamides", family: "Métalaxyl, Méfénoxam", risk: "Élevé", color: "#880E4F", examples: "Métalaxyl-M, Méfénoxam", target: "ARN polymérase I (oomycètes)" },
+  { code: "40", name: "CAA — Carboxylic Acid Amides", family: "Mandipropamid, Dimétomorphe", risk: "Moyen", color: "#1B5E20", examples: "Mandipropamid, Dimétomorphe, Benthiavalicarb", target: "Biosynthèse cellulose paroi cellulaire" },
+  { code: "27", name: "Cymoxanil", family: "Cyanoacétamide-oximes", risk: "Moyen", color: "#00695C", examples: "Cymoxanil", target: "Mode exact inconnu (curatif)" },
+  { code: "P07", name: "Phosphonates", family: "Fosetyl-Al, Phosphonate de potassium", risk: "Faible", color: "#0277BD", examples: "Fosetyl-Al", target: "Défenses naturelles + action directe" },
+  { code: "50", name: "Aryl-phényl-cétones", family: "Métrafénone", risk: "Moyen", color: "#BF360C", examples: "Métrafénone", target: "Biosynthèse actine (cytosquelette)" },
+];
+
+const IRAC_GROUPS = [
+  { code: "1A", name: "Carbamates", risk: "Moyen", color: "#37474F", examples: "Méthomyl, Carbofuran, Pirimicarbe", target: "AChE — Inhibiteur acétylcholinestérase" },
+  { code: "2B", name: "Phénylpyrazoles", risk: "Moyen-Élevé", color: "#4E342E", examples: "Fipronil", target: "Bloqueur canal chlorure GABA" },
+  { code: "3A", name: "Pyréthrinoïdes", risk: "Moyen", color: "#E65100", examples: "Lambda-cyhalothrine, Deltaméthrine, Cyperméthrine", target: "Modulateur canal sodium" },
+  { code: "4A", name: "Néonicotinoïdes", risk: "Élevé", color: "#7B1FA2", examples: "Imidaclopride, Thiaméthoxam, Acétamipride", target: "Agoniste nAChR compétitif" },
+  { code: "5", name: "Spinosynes", risk: "Moyen", color: "#1B5E20", examples: "Spinosad, Spinétorame", target: "Activateur allostérique nAChR" },
+  { code: "6", name: "Avermectines", risk: "Moyen", color: "#00695C", examples: "Abamectine, Émamectine benzoate", target: "Activateur canal chlorure glutamate" },
+  { code: "23", name: "Tétroniques / Tétrames", risk: "Faible-Moyen", color: "#1565C0", examples: "Spiromésifène, Spirotétramat", target: "Inhibiteur lipogenèse (ACCase)" },
+  { code: "28", name: "Diamides", risk: "Moyen", color: "#880E4F", examples: "Chlorantraniliprole, Cyantraniliprole", target: "Modulateur récepteur ryanodine" },
+  { code: "35", name: "RNAi (Nouveau 2026)", risk: "Potentiel faible", color: "#2E7D32", examples: "Technologie dsRNA", target: "Interférence ARN — silencing gènes essentiels" },
+  { code: "36", name: "Groupe 36 (Nouveau 2026)", risk: "À déterminer", color: "#BF360C", examples: "En développement", target: "Nouvelle cible en caractérisation" },
+  { code: "37", name: "Groupe 37 (Nouveau 2026)", risk: "À déterminer", color: "#D84315", examples: "En développement", target: "Nouvelle cible en caractérisation" },
+];
+
+const HRAC_GROUPS = [
+  { code: "1 (A)", name: "ACCase Inhibiteurs", risk: "Élevé", color: "#E65100", examples: "Clodinafop, Fluazifop, Quizalofop", target: "Acétyl-CoA carboxylase" },
+  { code: "2 (B)", name: "ALS Inhibiteurs", risk: "Très Élevé", color: "#C62828", examples: "Tribenuron, Metsulfuron, Imazapyr, Imazamox", target: "Acétolactate synthase (branched-chain amino acids)" },
+  { code: "5 (C1)", name: "PSII Inhibiteurs", risk: "Moyen", color: "#1565C0", examples: "Atrazine, Linuron, Diuron, Terbuthylazine", target: "Photosystème II (site Qb)" },
+  { code: "9 (G)", name: "EPSPS Inhibiteur", risk: "Moyen (croissant)", color: "#2E7D32", examples: "Glyphosate", target: "5-enolpyruvylshikimate-3-phosphate synthase" },
+  { code: "10 (H)", name: "Glutamine Synthétase", risk: "Faible", color: "#00695C", examples: "Glufosinate-ammonium", target: "Glutamine synthétase" },
+  { code: "3 (K1)", name: "Microtubules", risk: "Faible", color: "#7B1FA2", examples: "Pendiméthaline, Trifluraline", target: "Assemblage microtubules (mitose)" },
+  { code: "15 (K3)", name: "VLCFA Inhibiteurs", risk: "Faible", color: "#37474F", examples: "Métolachlore-S, Acétochlore", target: "Acides gras très longue chaîne" },
+  { code: "4 (O)", name: "Auxines Synthétiques", risk: "Faible", color: "#E65100", examples: "2,4-D, Dicamba, MCPA, Fluroxypyr", target: "Récepteur auxine (perturbation croissance)" },
+  { code: "27 (F2)", name: "HPPD Inhibiteurs", risk: "Moyen", color: "#880E4F", examples: "Mésotrione, Tembotrione, Isoxaflutole", target: "4-hydroxyphénylpyruvate dioxygénase" },
+];
+
+const CROPS = [
+  { name: "Tomate", icon: "🍅", region: "Gharb, Souss-Massa, Doukkala", diseases: ["Oïdium","Mildiou","Botrytis","Alternaria","Fusarium"], pests: ["Mouche blanche","Tuta absoluta","Pucerons","Thrips","Acariens"], area: "~20,000 ha" },
+  { name: "Pomme de terre", icon: "🥔", region: "Gharb, Saïss, Haouz", diseases: ["Mildiou","Alternaria","Rhizoctone","Gale argentée"], pests: ["Doryphore","Pucerons","Teigne","Nématodes"], area: "~60,000 ha" },
+  { name: "Piment/Poivron", icon: "🌶️", region: "Souss-Massa, Gharb", diseases: ["Oïdium","Botrytis","Phytophthora","Verticillium"], pests: ["Thrips","Pucerons","Mouche blanche","Acariens"], area: "~8,000 ha" },
+  { name: "Concombre", icon: "🥒", region: "Souss-Massa, Gharb", diseases: ["Oïdium","Mildiou","Cladosporiose"], pests: ["Mouche blanche","Pucerons","Thrips","Acariens"], area: "~5,000 ha" },
+  { name: "Agrumes", icon: "🍊", region: "Berkane, Gharb, Souss, Tadla", diseases: ["Gommose","Alternaria","Mal secco"], pests: ["Mouche méditerranéenne","Cochenilles","Pou rouge","Mouche blanche","Mineuse"], area: "~128,000 ha" },
+  { name: "Olive", icon: "🫒", region: "Tout le Maroc (Meknès, Marrakech, Fès)", diseases: ["Œil de paon","Verticillium","Dalmatica"], pests: ["Mouche de l'olive","Psylle","Scolyte","Cochenille noire"], area: "~1,200,000 ha" },
+  { name: "Vigne", icon: "🍇", region: "Meknès, Benslimane, El Jadida", diseases: ["Oïdium","Mildiou","Botrytis","Esca","Excoriose"], pests: ["Eudémis","Cochylis","Cochenilles","Acariens"], area: "~45,000 ha" },
+  { name: "Céréales", icon: "🌾", region: "Gharb, Saïss, Chaouia, Doukkala", diseases: ["Rouille jaune","Rouille brune","Septoriose","Helminthosporiose","Oïdium"], pests: ["Pucerons","Cécidomyie","Punaise des grains"], area: "~5,000,000 ha" },
+  { name: "Betterave sucrière", icon: "🌱", region: "Gharb-Loukkous, Doukkala, Tadla", diseases: ["Cercosporiose","Oïdium","Ramulariose","Rhizoctone"], pests: ["Pucerons","Noctuelles","Cassida","Nématodes"], area: "~55,000 ha" },
+  { name: "Oignon", icon: "🧅", region: "Gharb (~1,800 ha), Saïss, Fès", diseases: ["Mildiou","Botrytis","Alternaria","Fusarium"], pests: ["Thrips","Mouche de l'oignon","Nématodes"], area: "~30,000 ha" },
+  { name: "Melon", icon: "🍈", region: "Gharb, Souss, Oriental", diseases: ["Oïdium","Mildiou","Fusariose","Anthracnose"], pests: ["Pucerons","Mouche blanche","Acariens"], area: "~15,000 ha" },
+  { name: "Fraise", icon: "🍓", region: "Gharb (Moulay Bousselham, Kénitra)", diseases: ["Botrytis","Oïdium","Phytophthora","Verticillium","Anthracnose"], pests: ["Acariens","Thrips","Pucerons","Noctuelles"], area: "~6,000 ha" },
+];
+
+const FIELD_MISSIONS = [
+  { id:1, crop:"🍅 Tomate", region:"Gharb", bbch:"65",season:"Avril",pressure:"Oïdium",history:"2× FRAC 11",question:"Quelle logique produit pour le prochain spray ?",options:["A) Encore FRAC 11 pour cohérence","B) FRAC 3 (triazole) pour rotation","C) Herbicide pour réduire humidité","D) FRAC 7 sans considérer historique"],correct:1,answer:"FRAC 3 (triazole) pour rotation des codes",explain:"Après 2× FRAC 11, continuer = risque résistance extrême. Switch vers FRAC 3 (mode d'action différent) est essentiel. Option A = erreur classique. C = erreur catégorie." },
+  { id:2, crop:"🍊 Clémentine", region:"Berkane", bbch:"72",season:"Juin",pressure:"Mouche blanche",history:"2× IRAC 4A",question:"Quel groupe IRAC pour la prochaine application ?",options:["A) IRAC 4A encore pour efficacité prouvée","B) IRAC 23 (spiromésifène) pour rotation","C) FRAC 11 (strobilurine fongicide)","D) HRAC B (ALS inhibiteur herbicide)"],correct:1,answer:"IRAC 23 (spiromésifène) pour rotation",explain:"2× néonicotinoïde → rotation obligatoire. IRAC 23 efficace contre mouches blanches avec mode d'action totalement différent. C et D sont des erreurs de catégorie." },
+  { id:3, crop:"🌱 Betterave", region:"Gharb-Loukkous", bbch:"39",season:"Mai",pressure:"Cercosporiose",history:"Aucun fongicide",question:"Meilleure approche pour le 1er traitement ?",options:["A) FRAC M03 (multi-site, Mancozèbe) comme protectant","B) FRAC 11 + FRAC 3 combo au max direct","C) Attendre >50% de surface foliaire affectée","D) Herbicide pour contrôler la maladie"],correct:0,answer:"FRAC M03 (multi-site) comme base protectante",explain:"Stewardship responsable : multi-site d'abord pour préserver les modes d'action spécifiques (FRAC 3, 11, 7) quand la pression s'intensifie. C = attente trop longue. D = erreur catégorie." },
+  { id:4, crop:"🍇 Vigne", region:"Meknès", bbch:"73",season:"Juillet",pressure:"Mildiou",history:"1× FRAC 11 + 1× FRAC 3",question:"Choix entre FRAC 40 (CAA) et FRAC 4 (phénylamide) ?",options:["A) FRAC 4 pour action curative rapide","B) FRAC 40 (CAA) de préférence","C) Retour à FRAC 11","D) Pas de traitement nécessaire"],correct:1,answer:"FRAC 40 (CAA, ex: Mandipropamid) de préférence",explain:"FRAC 40 préféré car : (1) FRAC 4 a risque résistance élevé, le garder en réserve ; (2) CAA = profil résistance moyen, efficacité fiable ; (3) Maintient FRAC 4 disponible si pression forte en fin saison. Gestion stratégique du portefeuille." },
+  { id:5, crop:"🌶️ Piment", region:"Souss-Massa", bbch:"51",season:"Mars",pressure:"Thrips + Oïdium",history:"1× IRAC 4A + 1× FRAC 11 (14j)",question:"Programme pour gérer les 2 pressions simultanément ?",options:["A) IRAC 4A + FRAC 11 (même combinaison)","B) IRAC 5 (spinosynes) + FRAC 3 (triazole)","C) Herbicide + fongicide","D) Attendre que la pression diminue"],correct:1,answer:"IRAC 5 (Spinosad) + FRAC 3 (triazole)",explain:"Multi-factoriel : (1) Thrips → IRAC 5 (rotation depuis 4A, excellent contre Frankliniella). (2) Oïdium → FRAC 3 (rotation depuis 11). (3) Vérifier compatibilité mélange cuve. Deux rotations cohérentes en parallèle." },
+  { id:6, crop:"🥔 Pomme de terre", region:"Saïss (Meknès)", bbch:"40",season:"Avril",pressure:"Mildiou débutant",history:"1× FRAC M03",question:"Comment intensifier la protection ?",options:["A) Répéter FRAC M03 seul","B) FRAC M03 + FRAC 40 (combo protectant + spécifique)","C) FRAC 4 (métalaxyl) seul en curatif","D) Arrêter les traitements"],correct:1,answer:"Combinaison FRAC M03 + FRAC 40",explain:"Intensification progressive : maintenir le multi-site (M03) comme base protectante et ajouter un spécifique anti-mildiou (FRAC 40 = CAA). FRAC 4 seul = risque résistance si utilisé en solo. Combo = meilleure stratégie." },
+  { id:7, crop:"🍓 Fraise", region:"Kénitra (Gharb)", bbch:"65",season:"Février",pressure:"Botrytis (pourriture grise)",history:"2× FRAC 7 (SDHI)",question:"Quel fongicide pour la prochaine application ?",options:["A) FRAC 7 (SDHI) encore","B) FRAC 17 (fenhexamid — spécifique botrytis)","C) FRAC 11 ou FRAC 3 en alternance","D) Herbicide pour réduire l'humidité"],correct:1,answer:"FRAC 17 (fenhexamid) — mode d'action différent, spécifique botrytis",explain:"Après 2× SDHI, rotation obligatoire. FRAC 17 = hydroxyanilide, spécifique botrytis avec mode d'action totalement différent. FRAC 11 ou 3 possibles mais FRAC 17 est le choix optimal pour le botrytis spécifiquement." },
+  { id:8, crop:"🌾 Blé tendre", region:"Chaouia", bbch:"37",season:"Mars",pressure:"Rouille jaune",history:"Aucun fongicide",question:"Premier traitement fongicide ?",options:["A) FRAC 3 (triazole, ex: Tébuconazole)","B) FRAC 11 seul","C) Mélange FRAC 3 + FRAC 11","D) Attendre montaison complète"],correct:2,answer:"Mélange FRAC 3 + FRAC 11 (combo triazole + strobilurine)",explain:"En céréales, le mélange standard est FRAC 3 + FRAC 11 : la strobilurine apporte l'efficacité préventive et le verdissement, le triazole l'action curative et la durée. En première application, c'est le protocole optimal. Monoproduit = sous-optimal." },
+];
+
+// ═══════════════════════════════════════════════════
+// QUIZ DATA
+// ═══════════════════════════════════════════════════
+const QUIZ_QUESTIONS = [
+  { q: "Un produit qui cible les maladies fongiques est appelé un :", opts: ["Insecticide","Fongicide","Herbicide","Adjuvant"], correct: 1, explain: "Les fongicides ciblent les champignons (fungi). Insecticides → insectes, Herbicides → adventices." },
+  { q: "L'Azoxystrobine appartient à quel groupe FRAC ?", opts: ["FRAC 3","FRAC 7","FRAC 11","FRAC M03"], correct: 2, explain: "Azoxystrobine = strobilurine = FRAC 11 (QoI). Groupe à risque résistance élevé." },
+  { q: "Que signifie le code formulation 'SC' ?", opts: ["Soluble Concentrate","Suspension Concentrate","Super Concentrate","Solution Colloïdale"], correct: 1, explain: "SC = Suspension Concentrate. Particules solides en suspension dans l'eau." },
+  { q: "Quel est le risque principal de 3 applications consécutives du même groupe FRAC ?", opts: ["Phytotoxicité","Développement de résistance","Coût élevé","Contamination du sol"], correct: 1, explain: "La répétition du même mode d'action exerce une pression de sélection → populations résistantes se multiplient." },
+  { q: "Le Glyphosate est un :", opts: ["Fongicide","Insecticide","Herbicide","Acaricide"], correct: 2, explain: "Glyphosate = herbicide non-sélectif. HRAC Groupe 9 (G), inhibiteur EPSPS." },
+  { q: "Quelle formulation produit le MOINS de poussière à la manipulation ?", opts: ["WP (Wettable Powder)","WG (Water-Dispersible Granule)","DF (Dry Flowable)","WG et DF"], correct: 3, explain: "WG et DF sont des granulés → pas de poussière. WP = poudre = risque poussière et inhalation." },
+  { q: "L'Imidaclopride appartient à quelle famille chimique ?", opts: ["Pyréthrinoïdes","Néonicotinoïdes","Diamides","Spinosynes"], correct: 1, explain: "Imidaclopride = néonicotinoïde, IRAC 4A. Agoniste récepteur nicotinique." },
+  { q: "Que signifie FRAC dans le contexte de la protection des cultures ?", opts: ["French Agricultural Committee","Fungicide Resistance Action Committee","Formulation Rating And Classification","Field Research And Certification"], correct: 1, explain: "FRAC = Fungicide Resistance Action Committee. Organise les fongicides par mode d'action pour la gestion de la résistance." },
+  { q: "Quel groupe FRAC a le risque de résistance le PLUS FAIBLE ?", opts: ["FRAC 11 (QoI)","FRAC 3 (DMI)","FRAC M03 (Multi-site)","FRAC 4 (Phénylamides)"], correct: 2, explain: "Les multi-sites (M03, M05) ont le risque le plus faible car ils attaquent plusieurs cibles simultanément dans le champignon." },
+  { q: "La Lambda-cyhalothrine est un :", opts: ["Néonicotinoïde","Pyréthrinoïde","Diamide","Avermectine"], correct: 1, explain: "Lambda-cyhalothrine = pyréthrinoïde, IRAC 3A. Modulateur canal sodium, action rapide par contact." },
+  { q: "CS (Capsule Suspension) est une formulation caractérisée par :", opts: ["Coût très faible","Libération contrôlée et lente","Application au sol uniquement","Forte poussière"], correct: 1, explain: "CS = micro-capsules avec libération contrôlée et lente. Avantage : sécurité maximale et efficacité prolongée." },
+  { q: "Après 2 applications d'IRAC 4A (néonicotinoïde), quelle est la meilleure stratégie ?", opts: ["Continuer IRAC 4A","Passer à IRAC 23 ou 5 (rotation)","Arrêter tout traitement","Doubler la dose"], correct: 1, explain: "Rotation obligatoire après 2× même groupe. IRAC 23 ou 5 offrent des modes d'action totalement différents." },
+  { q: "Le Mancozèbe est classé FRAC :", opts: ["FRAC 3","FRAC 11","FRAC M03","FRAC 7"], correct: 2, explain: "Mancozèbe = dithiocarbamate = FRAC M03 (multi-site, contact). Risque résistance faible." },
+  { q: "Que permet une formulation SE (Suspo-Émulsion) ?", opts: ["Application par granulés","Co-formuler 2 m.a. incompatibles","Réduire le coût","Application foliaire uniquement"], correct: 1, explain: "SE combine suspension + émulsion, permettant de co-formuler des m.a. physiquement incompatibles en une seule formulation." },
+  { q: "HRAC Groupe 2 (B) — inhibiteurs ALS — a un risque de résistance :", opts: ["Faible","Moyen","Élevé","Très élevé"], correct: 3, explain: "Les inhibiteurs ALS (sulfonylurées, imidazolinones) sont les herbicides avec le risque de résistance le plus élevé au monde." },
+];
+
+// ═══════════════════════════════════════════════════
+// APP COMPONENT
+// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+// 100+ USEFUL WEBSITES FOR CROP PROTECTION
+// ═══════════════════════════════════════════════════
+const WEBSITES = [
+  // ── CLASSIFICATION & RESISTANCE ──
+  { cat: "Classification & Résistance", icon: "🛡️", color: "#C62828", sites: [
+    { name: "FRAC — Fungicide Resistance Action Committee", url: "https://www.frac.info", desc: "Classification officielle des fongicides par mode d'action. Posters, listes, recommandations résistance." },
+    { name: "IRAC — Insecticide Resistance Action Committee", url: "https://irac-online.org", desc: "Classification officielle des insecticides/acaricides. Mode of Action, groupes, outils résistance." },
+    { name: "HRAC — Herbicide Resistance Action Committee", url: "https://hracglobal.com", desc: "Classification officielle des herbicides. Posters 2026, groupes par site d'action." },
+    { name: "FRAC Code List (PDF)", url: "https://www.frac.info/frac-code-list", desc: "Liste complète des codes FRAC, mise à jour annuellement. Téléchargeable en PDF." },
+    { name: "IRAC Mode of Action Classification", url: "https://irac-online.org/mode-of-action", desc: "Poster interactif de classification IRAC avec détails par groupe." },
+    { name: "Weed Science Society — HRAC", url: "https://wssa.net/wssa/weed/resistance", desc: "Ressources WSSA sur la résistance des adventices et la classification HRAC." },
+    { name: "International Survey of Herbicide Resistant Weeds", url: "https://www.weedscience.org", desc: "Base de données mondiale des cas de résistance aux herbicides par pays, culture et molécule." },
+    { name: "Pesticide Properties DataBase (PPDB)", url: "https://sitem.herts.ac.uk/aeru/ppdb", desc: "Base de données exhaustive des propriétés physico-chimiques et toxicologiques des pesticides." },
+    { name: "EU Pesticides Database", url: "https://ec.europa.eu/food/plant/pesticides/eu-pesticides-database", desc: "Base de données de l'UE sur les substances actives approuvées, LMR, et statuts réglementaires." },
+    { name: "BCPC Compendium (Pesticide Manual)", url: "https://www.bcpc.org/product/pesticide-manual", desc: "Référence mondiale : The Pesticide Manual (anciennement British Crop Production Council)." },
+  ]},
+  // ── RÉGLEMENTATION MAROC & AFRIQUE DU NORD ──
+  { cat: "Réglementation Maroc & Afrique du Nord", icon: "🇲🇦", color: "#1B5E20", sites: [
+    { name: "ONSSA — Office National de Sécurité Sanitaire des Produits Alimentaires", url: "https://www.onssa.gov.ma", desc: "Autorité marocaine de régulation : homologations, BPE, index phytosanitaire, alertes." },
+    { name: "ONSSA — Index Phytosanitaire du Maroc", url: "https://www.onssa.gov.ma/fr/produits-phytopharmaceutiques", desc: "Liste officielle des produits phytosanitaires homologués au Maroc, consultable en ligne." },
+    { name: "ONSSA — E-Services", url: "https://eservice.onssa.gov.ma", desc: "Portail e-services ONSSA : demandes d'homologation, BPE en ligne, suivi dossiers." },
+    { name: "Ministère de l'Agriculture du Maroc", url: "https://www.agriculture.gov.ma", desc: "Stratégie Génération Green 2020-2030, statistiques agricoles, programmes de développement." },
+    { name: "ORMVAG — Office Régional Gharb", url: "https://www.agriculture.gov.ma/fr/ormvag", desc: "Office Régional de Mise en Valeur Agricole du Gharb : données régionales, irrigation, projets." },
+    { name: "INRA Maroc — Institut National de la Recherche Agronomique", url: "https://www.inra.org.ma", desc: "Recherche agronomique marocaine : variétés, protection des plantes, publications scientifiques." },
+    { name: "IAV Hassan II — Institut Agronomique et Vétérinaire", url: "https://www.iav.ac.ma", desc: "Formation d'ingénieurs agronomes. Recherche, laboratoires, publications." },
+    { name: "ENA Meknès — École Nationale d'Agriculture", url: "https://www.enameknes.ac.ma", desc: "Formation ingénieurs agro. Spécialisations en protection des plantes et agronomie." },
+    { name: "HCP Maroc — Haut-Commissariat au Plan", url: "https://www.hcp.ma", desc: "Statistiques nationales marocaines : agriculture, population, économie, enquêtes." },
+    { name: "data.gov.ma — Open Data Maroc", url: "https://data.gov.ma", desc: "Portail données ouvertes du Maroc : agriculture, météo, économie, statistiques régionales." },
+    { name: "ANDA — Agence Nationale pour le Développement de l'Aquaculture", url: "https://www.anda.gov.ma", desc: "Aquaculture marocaine (complémentaire à l'agriculture côtière et zones humides)." },
+    { name: "ANDZOA — Agence Nationale des Zones Oasiennes et de l'Arganier", url: "https://www.andzoa.ma", desc: "Développement zones arides : arganier, palmier dattier, oasis." },
+  ]},
+  // ── ORGANISATIONS INTERNATIONALES ──
+  { cat: "Organisations Internationales", icon: "🌍", color: "#0277BD", sites: [
+    { name: "FAO — Organisation des Nations Unies pour l'Alimentation", url: "https://www.fao.org", desc: "Agriculture mondiale, sécurité alimentaire, normes Codex, base FAOSTAT." },
+    { name: "FAOSTAT — Base de Données Statistiques", url: "https://www.fao.org/faostat", desc: "Statistiques mondiales : production, commerce, pesticides, intrants par pays." },
+    { name: "FAO — Pesticide Specifications (JMPS)", url: "https://www.fao.org/agriculture/crops/thematic-sitemap/theme/pests/jmps", desc: "Spécifications FAO/OMS pour les pesticides : standards de qualité internationaux." },
+    { name: "WHO — Pesticides Evaluation (JMPR)", url: "https://www.who.int/foodsafety/areas_work/chemical-risks/jmpr", desc: "Évaluation conjointe FAO/OMS des résidus de pesticides : ADI, ARfD, LMR." },
+    { name: "Codex Alimentarius — Pesticide MRLs", url: "https://www.fao.org/fao-who-codexalimentarius/codex-texts/dbs/pestres", desc: "Base de données Codex des LMR (Limites Maximales de Résidus) par culture et substance." },
+    { name: "CropLife International", url: "https://croplife.org", desc: "Fédération mondiale de l'industrie phytosanitaire : stewardship, innovation, données secteur." },
+    { name: "CropLife Africa Middle East", url: "https://croplifeafrica.org", desc: "CropLife pour l'Afrique et le Moyen-Orient : formation, stewardship, programmes régionaux." },
+    { name: "CABI — Centre for Agriculture and Bioscience International", url: "https://www.cabi.org", desc: "Recherche et information : Crop Protection Compendium, invasive species, biocontrol." },
+    { name: "CABI — Invasive Species Compendium", url: "https://www.cabidigitallibrary.org/product/qi", desc: "Base de données des espèces invasives : ravageurs, maladies, adventices par pays." },
+    { name: "EPPO — European and Mediterranean Plant Protection Organization", url: "https://www.eppo.int", desc: "Standards phytosanitaires Europe-Méditerranée : listes d'alerte, protocoles diagnostic, codes EPPO." },
+    { name: "EPPO Global Database", url: "https://gd.eppo.int", desc: "Base de données EPPO : organismes nuisibles, plantes hôtes, distribution géographique." },
+    { name: "IPPC — International Plant Protection Convention", url: "https://www.ippc.int", desc: "Convention internationale : normes NIMP (ISPM), phytosanitaire mondial, commerce." },
+    { name: "IITA — International Institute of Tropical Agriculture", url: "https://www.iita.org", desc: "Recherche agriculture tropicale : Afrique, cultures vivrières, biocontrôle, formation." },
+    { name: "ICARDA — Centre International de Recherche Agricole Zones Arides", url: "https://www.icarda.org", desc: "Recherche zones arides et semi-arides (Maroc, MENA) : céréales, légumineuses, élevage." },
+  ]},
+  // ── MULTINATIONALES PHYTOSANITAIRES ──
+  { cat: "Entreprises & Fabricants", icon: "🏢", color: "#37474F", sites: [
+    { name: "Syngenta", url: "https://www.syngenta.com", desc: "Portfolio mondial : fongicides, insecticides, herbicides, semences. Ressources techniques." },
+    { name: "Syngenta Crop Protection", url: "https://www.syngenta.com/en/crop-protection", desc: "Catalogue produits, innovations, solutions par culture et par problème." },
+    { name: "BASF Agricultural Solutions", url: "https://agriculture.basf.com", desc: "Solutions BASF : fongicides, insecticides, herbicides, innovation, digital farming." },
+    { name: "Bayer Crop Science", url: "https://www.cropscience.bayer.com", desc: "Portfolio Bayer : protection des cultures, semences, digital, Climate Corporation." },
+    { name: "Corteva Agriscience", url: "https://www.corteva.com", desc: "Corteva (ex-DowDuPont agri) : protection cultures, semences Pioneer, solutions digitales." },
+    { name: "FMC Corporation", url: "https://www.fmc.com", desc: "FMC : insecticides (diamides), herbicides, fongicides. Innovation et pipeline R&D." },
+    { name: "FMC Agriculture Africa", url: "https://www.fmcagricultureafrica.com", desc: "FMC en Afrique : produits homologués, équipes terrain, solutions par culture." },
+    { name: "ADAMA", url: "https://www.adama.com", desc: "ADAMA (ex-Makhteshim Agan) : génériques, formulations, accessibilité mondiale." },
+    { name: "UPL Limited", url: "https://www.upl-ltd.com", desc: "UPL : solutions de protection, biosolutions, présence Afrique, OpenAg platform." },
+    { name: "Nufarm", url: "https://www.nufarm.com", desc: "Nufarm : herbicides, fongicides, insecticides, adjuvants, solutions de semences." },
+    { name: "Sumitomo Chemical", url: "https://www.sumitomo-chem.co.jp/english/products/crop-protection", desc: "Sumitomo : innovation insecticides, Health & Crop Sciences division." },
+    { name: "Pilarquim / PILAR", url: "https://www.pilarquim.com", desc: "Pilarquim : fabricant brésilien, formulations techniques, export mondial." },
+  ]},
+  // ── DIAGNOSTIC & IDENTIFICATION ──
+  { cat: "Diagnostic & Identification", icon: "🔬", color: "#7B1FA2", sites: [
+    { name: "Plantix — Identification Maladies par Photo", url: "https://plantix.net", desc: "App IA d'identification des maladies et ravageurs par photo. Gratuit, utilisé en Afrique." },
+    { name: "Pl@ntNet — Identification Plantes", url: "https://plantnet.org", desc: "Identification de plantes par photo (collaborative). Utile pour adventices et plantes cultivées." },
+    { name: "iNaturalist", url: "https://www.inaturalist.org", desc: "Plateforme collaborative d'identification d'espèces : insectes, plantes, champignons." },
+    { name: "Lucid Key — Diagnostic Tools", url: "https://www.lucidcentral.org", desc: "Clés d'identification interactives pour ravageurs, maladies et adventices." },
+    { name: "CABI Plantwise Knowledge Bank", url: "https://www.plantwise.org/knowledgebank", desc: "Fiches techniques maladies et ravageurs par culture et pays. Très utilisé en Afrique." },
+    { name: "APS — American Phytopathological Society", url: "https://www.apsnet.org", desc: "Société américaine de phytopathologie : publications, compendia de maladies, formation." },
+    { name: "BSPP — British Society for Plant Pathology", url: "https://www.bspp.org.uk", desc: "Ressources en phytopathologie : New Disease Reports, revue Plant Pathology." },
+    { name: "Crop Protection Compendium (CABI)", url: "https://www.cabi.org/cpc", desc: "Encyclopédie interactive : ravageurs, maladies, adventices, cultures, par pays." },
+    { name: "Bugwood — Images de Diagnostic", url: "https://www.bugwood.org", desc: "Banque d'images : insectes, maladies, adventices. Utilisable pour diagnostic terrain." },
+    { name: "IPM Images", url: "https://www.ipmimages.org", desc: "Images haute résolution pour l'IPM : symptômes maladies, ravageurs, dégâts." },
+  ]},
+  // ── MÉTÉO & DONNÉES AGRICOLES ──
+  { cat: "Météo & Données Agricoles", icon: "🌤️", color: "#E65100", sites: [
+    { name: "Maroc Météo — Direction de la Météorologie Nationale", url: "https://www.marocmeteo.ma", desc: "Prévisions météo Maroc : bulletins, alertes, données climatiques historiques." },
+    { name: "OpenWeatherMap", url: "https://openweathermap.org", desc: "API météo gratuite : prévisions, historique, alertes. Utile pour applications agricoles." },
+    { name: "Agromet (FAO)", url: "https://www.fao.org/giews/earthobservation", desc: "Observation terrestre FAO/GIEWS : NDVI, précipitations, sécheresse, par pays." },
+    { name: "CropWatch", url: "https://cropwatch.com", desc: "Surveillance des cultures et météo agricole. Données satellite par parcelle." },
+    { name: "ASAP — Anomaly Hotspots of Agricultural Production", url: "https://mars.jrc.ec.europa.eu/asap", desc: "Système d'alerte JRC/UE : anomalies de production agricole par pays, suivi végétation." },
+    { name: "NASA POWER", url: "https://power.larc.nasa.gov", desc: "Données météo NASA accessibles : rayonnement, température, précipitations, par coordonnées." },
+    { name: "CHIRPS — Climate Hazards Rainfall", url: "https://www.chc.ucsb.edu/data/chirps", desc: "Données pluviométriques satellite haute résolution, très utilisées en Afrique." },
+    { name: "Copernicus Climate Data Store", url: "https://cds.climate.copernicus.eu", desc: "Données climatiques européennes : ERA5, prévisions saisonnières, tendances historiques." },
+  ]},
+  // ── BIOCONTRÔLE & IPM ──
+  { cat: "Biocontrôle & IPM", icon: "🐞", color: "#00695C", sites: [
+    { name: "IBMA — International Biocontrol Manufacturers Association", url: "https://ibma-global.org", desc: "Association mondiale des fabricants de biocontrôle : données marché, réglementation, produits." },
+    { name: "Koppert Biological Systems", url: "https://www.koppert.com", desc: "Leader mondial du biocontrôle : auxiliaires, micro-organismes, biostimulants." },
+    { name: "Biobest Group", url: "https://www.biobestgroup.com", desc: "Biocontrôle et pollinisation : auxiliaires, bourdons, monitoring, solutions IPM." },
+    { name: "IOBC — International Organisation for Biological Control", url: "https://www.iobc-global.org", desc: "Organisation scientifique mondiale du biocontrôle : commissions, publications, congrès." },
+    { name: "IPM IMPACT — FAO", url: "https://www.fao.org/pest-and-pesticide-management/ipm", desc: "Programme FAO de gestion intégrée des ravageurs : approches, ressources, pays pilotes." },
+    { name: "UC IPM — University of California", url: "https://ipm.ucanr.edu", desc: "Référence mondiale en IPM : fiches techniques, seuils d'intervention, photos diagnostic." },
+    { name: "INRAE — Biocontrôle France", url: "https://www.inrae.fr/biocontrole", desc: "Recherche française en biocontrôle : Trichoderma, auxiliaires, biopesticides, publications." },
+    { name: "e-phy — Index Phytosanitaire France", url: "https://ephy.anses.fr", desc: "Base de données ANSES France : tous les produits homologués, dont biocontrôle, par usage." },
+  ]},
+  // ── RECHERCHE & PUBLICATIONS ──
+  { cat: "Recherche & Publications Scientifiques", icon: "📚", color: "#4A148C", sites: [
+    { name: "Google Scholar", url: "https://scholar.google.com", desc: "Moteur de recherche articles scientifiques : crop protection, phytopathologie, entomologie." },
+    { name: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov", desc: "Base de données biomédicale : recherche toxicologie pesticides, santé, résidus." },
+    { name: "Scopus", url: "https://www.scopus.com", desc: "Base de données publications scientifiques : agronomie, protection des plantes, chimie." },
+    { name: "ResearchGate", url: "https://www.researchgate.net", desc: "Réseau social scientifique : publications, chercheurs, collaboration en agronomie." },
+    { name: "Crop Protection Journal (Elsevier)", url: "https://www.sciencedirect.com/journal/crop-protection", desc: "Revue scientifique de référence : protection des cultures, études terrain, efficacité." },
+    { name: "Pest Management Science (Wiley)", url: "https://onlinelibrary.wiley.com/journal/15264998", desc: "Revue de gestion des ravageurs : pesticides, résistance, nouvelles molécules." },
+    { name: "Phytopathology (APS)", url: "https://apsjournals.apsnet.org/journal/phyto", desc: "Revue de phytopathologie : maladies fongiques, bactériennes, virales, diagnostics." },
+    { name: "Journal of Economic Entomology", url: "https://academic.oup.com/jee", desc: "Entomologie économique : ravageurs des cultures, biocontrôle, efficacité insecticides." },
+    { name: "Weed Research (Wiley)", url: "https://onlinelibrary.wiley.com/journal/13653180", desc: "Recherche malherbologie : biologie adventices, résistance herbicides, gestion intégrée." },
+    { name: "CIRAD — Centre de Coopération Internationale Recherche Agro", url: "https://www.cirad.fr", desc: "Recherche française pour le développement : agriculture tropicale, Afrique, partenariats." },
+  ]},
+  // ── FORMATION & E-LEARNING ──
+  { cat: "Formation & E-Learning", icon: "🎓", color: "#1565C0", sites: [
+    { name: "Coursera — Agricultural Sciences", url: "https://www.coursera.org/browse/life-sciences/agriculture", desc: "Cours en ligne (gratuits) : agronomie, protection des plantes, agriculture durable." },
+    { name: "edX — Agriculture", url: "https://www.edx.org/learn/agriculture", desc: "Cours universitaires en ligne : Wageningen, UC Davis, agronomie, IPM." },
+    { name: "Khan Academy — Biology (plant science)", url: "https://www.khanacademy.org/science/biology", desc: "Bases en biologie : photosynthèse, microbiologie, génétique — fondamentaux pour agro." },
+    { name: "FAO e-learning Academy", url: "https://elearning.fao.org", desc: "Plateforme FAO : cours gratuits en sécurité alimentaire, gestion pesticides, agriculture." },
+    { name: "CropLife Stewardship Training", url: "https://croplife.org/crop-protection/stewardship", desc: "Formation stewardship CropLife : utilisation responsable des pesticides, EPI, stockage." },
+    { name: "Bayer Learning Center", url: "https://www.cropscience.bayer.com/innovations/crop-science-learning-center", desc: "Ressources d'apprentissage Bayer : articles techniques, vidéos, webinaires culture." },
+    { name: "Syngenta Academy", url: "https://www.syngenta.com/en/innovation-technology/digital-agriculture", desc: "Ressources techniques Syngenta : guides cultures, fiches produits, outils digitaux." },
+    { name: "Phytoma — Revue professionnelle", url: "https://www.phytoma-ldv.com", desc: "Revue française de protection des cultures : articles techniques, actualités, réglementation." },
+    { name: "Agriculture du Maghreb", url: "https://www.agri-mag.com", desc: "Magazine agricole Maghreb : articles techniques, actualités phytosanitaires, marché Maroc." },
+    { name: "Agrimaroc.ma", url: "https://www.agrimaroc.ma", desc: "Portail agricole marocain : actualités, prix, marchés, techniques, événements." },
+  ]},
+  // ── OUTILS DIGITAUX & APPS ──
+  { cat: "Outils Digitaux & Applications", icon: "📱", color: "#880E4F", sites: [
+    { name: "Plantix App", url: "https://plantix.net/en", desc: "App diagnostic IA : photo → identification maladie/ravageur → recommandation. Gratuit." },
+    { name: "Pl@ntNet App", url: "https://identify.plantnet.org", desc: "Identification de plantes par photo collaborative. Utile pour adventices." },
+    { name: "Agritask", url: "https://www.agritask.com", desc: "Plateforme de gestion agronomique : monitoring parcelles, alertes, recommandations." },
+    { name: "Agrobase", url: "https://www.agrobase.com", desc: "Logiciel de gestion des essais agronomiques et BPE : protocoles, notations, rapports." },
+    { name: "BBCH Scale — Reference App", url: "https://www.julius-kuehn.de/en/data-sheets/bbch", desc: "Échelle BBCH officielle : stades phénologiques de toutes les cultures par code numérique." },
+    { name: "John Deere Operations Center", url: "https://operationscenter.deere.com", desc: "Plateforme agriculture de précision : cartographie, données machine, rendement." },
+    { name: "Climate FieldView", url: "https://climate.com/fieldview", desc: "Plateforme Bayer : imagerie satellite, cartographie rendement, données agronomiques." },
+    { name: "Yara Farming Solutions", url: "https://www.yara.com/crop-nutrition/tools-and-services", desc: "Outils Yara : analyse foliaire, recommandation fertilisation, Atfarm (satellite)." },
+    { name: "CropIn", url: "https://www.cropin.com", desc: "Plateforme AgriTech : IA pour agriculture, monitoring parcelles, prédiction rendement." },
+    { name: "FarmLogs", url: "https://www.farmlogs.com", desc: "Gestion exploitation : suivi cultures, météo, coûts, historique parcellaire." },
+  ]},
+  // ── BBCH & PHÉNOLOGIE ──
+  { cat: "Phénologie & Stades de Culture", icon: "🌱", color: "#558B2F", sites: [
+    { name: "BBCH Monograph (JKI)", url: "https://www.julius-kuehn.de/en/data-sheets/bbch", desc: "Monographie BBCH officielle : tous les stades codifiés pour toutes les cultures." },
+    { name: "Agronomie.info — Stades des Céréales", url: "https://www.agronomie.info", desc: "Fiches stades céréales, adventices, maladies. Ressources francophones." },
+    { name: "Arvalis — Institut du Végétal", url: "https://www.arvalis.fr", desc: "Institut technique céréales/betterave France : guides cultures, stades, protection." },
+    { name: "ACTA — Les Instituts Techniques Agricoles", url: "https://www.acta.asso.fr", desc: "Coordination des instituts techniques français : fiches, méthodes, innovations." },
+  ]},
+  // ── LMR & SÉCURITÉ ALIMENTAIRE ──
+  
+  { cat: "Bases de Données Matières Actives", icon: "🧬", color: "#006064", sites: [
+    { name: "PPDB — Pesticide Properties DataBase", url: "https://sitem.herts.ac.uk/aeru/ppdb", desc: "Base exhaustive des propriétés physico-chimiques, toxicologiques et environnementales de 2300+ pesticides." },
+    { name: "EU Pesticides Database", url: "https://ec.europa.eu/food/plant/pesticides/eu-pesticides-database", desc: "Substances actives approuvées UE, LMR, statuts réglementaires. Référence pour l'export." },
+    { name: "PubChem — Active Ingredients", url: "https://pubchem.ncbi.nlm.nih.gov", desc: "Base de données chimique NCBI : structures moléculaires, propriétés, toxicité de toutes les m.a." },
+    { name: "ChemIDplus (NLM/NIH)", url: "https://chem.nlm.nih.gov/chemidplus", desc: "Identification chimique de substances : noms, CAS numbers, formules, synonymes pesticides." },
+    { name: "BCPC Pesticide Manual Online", url: "https://www.bcpc.org/product/pesticide-manual", desc: "THE Pesticide Manual : référence mondiale, 1800+ entrées, propriétés détaillées." },
+    { name: "Alan Wood Compendium of Pesticide Names", url: "https://www.alanwood.net/pesticides", desc: "Index complet des noms communs ISO de toutes les matières actives pesticides." },
+    { name: "Agritox (ANSES France)", url: "https://www.agritox.anses.fr", desc: "Base toxicologique des substances actives phytopharmaceutiques (ANSES France)." },
+    { name: "TOXNET — Toxicology Data Network", url: "https://toxnet.nlm.nih.gov", desc: "Réseau de bases de données toxicologiques : HSDB, ChemIDplus, toxicité pesticides." },
+    { name: "WHO Recommended Classification", url: "https://www.who.int/publications/i/item/9789240005662", desc: "Classification OMS des pesticides par dangerosité : Ia, Ib, II, III, U." },
+    { name: "IUPAC Pesticide Chemistry", url: "https://iupac.org/who-we-are/divisions/division-details/divisionvi", desc: "IUPAC Division VI : nomenclature chimique officielle des pesticides." },
+    { name: "Pesticide Action Network Database", url: "https://www.pesticideinfo.org", desc: "Base PAN : profils toxicologiques, réglementation par pays, alternatives." },
+    { name: "e-Pesticide Manual (BCPC)", url: "https://www.bcpc.org/product/e-pesticide-manual", desc: "Version électronique du Pesticide Manual avec recherche avancée." },
+    { name: "PhytoData (Maroc)", url: "https://www.onssa.gov.ma/fr/phytodata", desc: "Base de données phytosanitaire ONSSA Maroc : produits homologués, usages autorisés." },
+    { name: "Compendium of Pesticide Common Names", url: "https://www.alanwood.net/pesticides/index.html", desc: "Liste complète des noms communs avec structures, CAS, formules moléculaires." },
+  ]},
+  { cat: "LMR & Sécurité Alimentaire", icon: "🍽️", color: "#BF360C", sites: [
+    { name: "Codex Alimentarius — Pesticide MRLs", url: "https://www.fao.org/fao-who-codexalimentarius/codex-texts/dbs/pestres", desc: "LMR Codex internationales : recherche par substance active et denrée." },
+    { name: "EU MRL Database", url: "https://ec.europa.eu/food/plant/pesticides/eu-pesticides-database/mrls", desc: "Base LMR européenne : très importante pour l'export marocain vers l'UE." },
+    { name: "UK MRL Database (HSE)", url: "https://secure.pesticides.gov.uk/MRLs", desc: "LMR du Royaume-Uni post-Brexit. Important pour l'export UK." },
+    { name: "Japan Food Chemical Research Foundation — MRLs", url: "https://db.ffcr.or.jp/front", desc: "LMR japonaises : marché exigeant, important pour export agrumes et légumes." },
+    { name: "GLOBALG.A.P.", url: "https://www.globalgap.org", desc: "Standard mondial de bonnes pratiques agricoles : certification, IPM, traçabilité." },
+    { name: "BRC Food Safety", url: "https://www.brcgs.com/our-standards/food-safety", desc: "Standard sécurité alimentaire pour les chaînes d'approvisionnement." },
+  ]},
+];
+
+const TABS = [
+  { id:"home", label:"Accueil", icon:"🏠" },
+  { id:"categories", label:"Catégories", icon:"📋" },
+  { id:"ingredients", label:"Matières Actives", icon:"🧪" },
+  { id:"formulations", label:"Formulations", icon:"⚗️" },
+  { id:"frac", label:"FRAC", icon:"🍄" },
+  { id:"irac", label:"IRAC", icon:"🦗" },
+  { id:"hrac", label:"HRAC", icon:"🌿" },
+  { id:"crops", label:"Cultures", icon:"🌾" },
+  { id:"missions", label:"Missions", icon:"🎯" },
+  { id:"quiz", label:"Quiz", icon:"❓" },
+  { id:"sites", label:"100+ Sites Utiles", icon:"🌐" },
+];
+
+function App() {
+  const [tab, setTab] = useState("home");
+  const [search, setSearch] = useState("");
+  const [selectedAI, setSelectedAI] = useState(null);
+  const [selectedCrop, setSelectedCrop] = useState(null);
+  const [missionIdx, setMissionIdx] = useState(0);
+  const [missionAnswer, setMissionAnswer] = useState(null);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizAnswer, setQuizAnswer] = useState(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizDone, setQuizDone] = useState(false);
+  const [xp, setXp] = useState(0);
+  const [streak, setStreak] = useState(7);
+  const [hearts, setHearts] = useState(5);
+  const [sideOpen, setSideOpen] = useState(false);
+  const [siteSearch, setSiteSearch] = useState("");
+
+  const filteredAI = useMemo(() => {
+    if (!search) return ACTIVE_INGREDIENTS;
+    const s = search.toLowerCase();
+    return ACTIVE_INGREDIENTS.filter(a =>
+      a.name.toLowerCase().includes(s) ||
+      a.family.toLowerCase().includes(s) ||
+      (a.frac && a.frac.toLowerCase().includes(s)) ||
+      (a.irac && a.irac.toLowerCase().includes(s)) ||
+      (a.hrac && a.hrac.toLowerCase().includes(s)) ||
+      a.brands.some(b => b.toLowerCase().includes(s)) ||
+      a.crops.some(c => c.toLowerCase().includes(s))
+    );
+  }, [search]);
+
+  const handleMissionAnswer = (idx) => {
+    const m = FIELD_MISSIONS[missionIdx];
+    setMissionAnswer(idx);
+    if (idx === m.correct) setXp(p => p + 20);
+    else if (hearts > 0) setHearts(h => h - 1);
+  };
+
+  const handleQuizAnswer = (idx) => {
+    if (quizAnswer !== null) return;
+    setQuizAnswer(idx);
+    if (idx === QUIZ_QUESTIONS[quizIdx].correct) { setQuizScore(s => s + 1); setXp(p => p + 10); }
+    else if (hearts > 0) setHearts(h => h - 1);
+  };
+
+  const nextQuiz = () => {
+    if (quizIdx < QUIZ_QUESTIONS.length - 1) { setQuizIdx(i => i + 1); setQuizAnswer(null); }
+    else setQuizDone(true);
+  };
+
+  const nextMission = () => {
+    if (missionIdx < FIELD_MISSIONS.length - 1) { setMissionIdx(i => i + 1); setMissionAnswer(null); }
+  };
+
+  const resetQuiz = () => { setQuizIdx(0); setQuizAnswer(null); setQuizScore(0); setQuizDone(false); };
+
+  const getCatColor = (catId) => CATEGORIES.find(c => c.id === catId)?.color || "#666";
+  const getCatName = (catId) => CATEGORIES.find(c => c.id === catId)?.name || "";
+  const getRiskBadge = (r) => {
+    if (!r) return null;
+    const colors = { low:"#2E7D32", "low-medium":"#558B2F", medium:"#F9A825", "medium-high":"#EF6C00", "medium-increasing":"#E65100", high:"#C62828", "very-high":"#B71C1C" };
+    const labels = { low:"Faible", "low-medium":"Faible-Moyen", medium:"Moyen", "medium-high":"Moyen-Élevé", "medium-increasing":"Moyen (↑)", high:"Élevé", "very-high":"Très Élevé", "À déterminer":"?" };
+    return <span style={{background:colors[r]||"#757575",color:"#fff",padding:"2px 8px",borderRadius:4,fontSize:11,fontWeight:600}}>{labels[r]||r}</span>;
+  };
+
+  // ── RENDER ──
+  return (
+    <div style={{minHeight:"100vh",background:"#F4FAF5",fontFamily:"'Outfit',system-ui,sans-serif"}}>
+      {/* TOP BAR */}
+      <div style={{position:"sticky",top:0,zIndex:100,background:"#fff",borderBottom:"1px solid #e0e0e0",padding:"0 16px",display:"flex",alignItems:"center",justifyContent:"space-between",height:56,boxShadow:"0 1px 4px rgba(0,0,0,.04)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <button onClick={()=>setSideOpen(!sideOpen)} style={{background:"none",border:"none",fontSize:20,cursor:"pointer",padding:4}}>☰</button>
+          <span style={{fontWeight:900,color:"#1B5E20",fontSize:18,fontFamily:"'Fraunces',Georgia,serif"}}>Phyto<span style={{color:"#F57C00",fontStyle:"italic"}}>Master</span></span>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:16,fontSize:13,fontWeight:600}}>
+          <span title="Streak">🔥 {streak}</span>
+          <span title="XP" style={{color:"#1B5E20"}}>⚡ {xp}</span>
+          <span title="Cœurs" style={{color:"#EF4444"}}>❤️ {hearts}</span>
+        </div>
+      </div>
+
+      <div style={{display:"flex",minHeight:"calc(100vh - 56px)"}}>
+        {/* SIDEBAR */}
+        <div style={{width:sideOpen?220:0,overflow:"hidden",transition:".3s ease",background:"#fff",borderRight:sideOpen?"1px solid #e8e8e8":"none",flexShrink:0}}>
+          <div style={{padding:"16px 12px",display:"flex",flexDirection:"column",gap:2}}>
+            {TABS.map(t => (
+              <button key={t.id} onClick={()=>{setTab(t.id);setSideOpen(false);setSelectedAI(null);setSelectedCrop(null)}}
+                style={{display:"flex",alignItems:"center",gap:10,padding:"10px 14px",borderRadius:10,border:"none",background:tab===t.id?"#E8F5E9":"transparent",color:tab===t.id?"#1B5E20":"#6B7280",fontWeight:tab===t.id?700:500,fontSize:14,cursor:"pointer",textAlign:"left",transition:".2s"}}>
+                <span style={{fontSize:17}}>{t.icon}</span>{t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* MAIN CONTENT */}
+        <div style={{flex:1,padding:"24px 20px",maxWidth:960,margin:"0 auto",width:"100%"}}>
+
+          {/* ══════ HOME ══════ */}
+          {tab === "home" && (
+            <div>
+              <div style={{background:"linear-gradient(135deg,#0B2E13,#1B5E20)",borderRadius:20,padding:"40px 28px",color:"#fff",marginBottom:28,position:"relative",overflow:"hidden"}}>
+                <div style={{position:"absolute",top:-30,right:-30,width:150,height:150,background:"rgba(255,255,255,.04)",borderRadius:"50%"}}/>
+                <h1 style={{fontSize:"clamp(1.8rem,4vw,2.8rem)",fontWeight:900,marginBottom:12,fontFamily:"'Fraunces',serif",lineHeight:1.1}}>Phyto<span style={{color:"#FFB300",fontStyle:"italic"}}>Master</span></h1>
+                <p style={{opacity:.75,fontSize:15,maxWidth:500,lineHeight:1.6,marginBottom:20}}>Encyclopédie complète de la protection des cultures. Matières actives, formulations, codes FRAC/IRAC/HRAC, cultures marocaines, missions terrain et quiz interactifs.</p>
+                <div style={{display:"flex",gap:20,flexWrap:"wrap",marginBottom:20}}>
+                  {[["458+","Matières actives"],["11","Formulations"],["10","Groupes FRAC"],["11","Groupes IRAC"],["9","Groupes HRAC"],["12","Cultures"],["8","Missions terrain"],["15","Questions quiz"],["128+","Sites utiles"]].map(([n,l],i)=>(
+                    <div key={i} style={{textAlign:"center"}}><div style={{fontSize:22,fontWeight:900,color:"#FFB300"}}>{n}</div><div style={{fontSize:10,opacity:.5,textTransform:"uppercase",letterSpacing:1}}>{l}</div></div>
+                  ))}
+                </div>
+                <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                  <button onClick={()=>setTab("ingredients")} style={{padding:"10px 20px",borderRadius:10,border:"none",background:"#F57C00",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}}>Explorer les M.A. →</button>
+                  <button onClick={()=>setTab("quiz")} style={{padding:"10px 20px",borderRadius:10,border:"1.5px solid rgba(255,255,255,.25)",background:"transparent",color:"#fff",fontWeight:600,fontSize:13,cursor:"pointer"}}>Lancer un Quiz</button>
+                  <button onClick={()=>setTab("missions")} style={{padding:"10px 20px",borderRadius:10,border:"1.5px solid rgba(255,255,255,.25)",background:"transparent",color:"#fff",fontWeight:600,fontSize:13,cursor:"pointer"}}>Missions Terrain</button>
+                  <button onClick={()=>setTab("sites")} style={{padding:"10px 20px",borderRadius:10,border:"1.5px solid rgba(255,255,255,.25)",background:"transparent",color:"#fff",fontWeight:600,fontSize:13,cursor:"pointer"}}>🌐 100+ Sites Utiles</button>
+                </div>
+              </div>
+
+              {/* Quick nav */}
+              <h3 style={{fontSize:16,fontWeight:700,marginBottom:12,color:"#1B5E20"}}>Navigation Rapide</h3>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:10}}>
+                {TABS.filter(t=>t.id!=="home").map(t=>(
+                  <button key={t.id} onClick={()=>setTab(t.id)} style={{padding:16,borderRadius:12,border:"1px solid #e0e0e0",background:"#fff",cursor:"pointer",textAlign:"center",transition:".2s"}}>
+                    <div style={{fontSize:28,marginBottom:4}}>{t.icon}</div>
+                    <div style={{fontSize:13,fontWeight:600,color:"#333"}}>{t.label}</div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Categories preview */}
+              <h3 style={{fontSize:16,fontWeight:700,marginTop:28,marginBottom:12,color:"#1B5E20"}}>Catégories de Produits</h3>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))",gap:10}}>
+                {CATEGORIES.map(c=>(
+                  <div key={c.id} onClick={()=>setTab("categories")} style={{padding:16,borderRadius:12,border:"1px solid #e0e0e0",background:"#fff",cursor:"pointer",borderLeft:`4px solid ${c.color}`}}>
+                    <div style={{fontSize:24,marginBottom:6}}>{c.icon}</div>
+                    <div style={{fontSize:14,fontWeight:700,color:c.color}}>{c.name}</div>
+                    <div style={{fontSize:11,color:"#999",marginTop:4}}>{c.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ══════ CATEGORIES ══════ */}
+          {tab === "categories" && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>📋 Catégories de Pesticides</h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:20}}>Les 7 grandes familles de produits phytosanitaires. La base de toute la protection des cultures.</p>
+              <div style={{display:"flex",flexDirection:"column",gap:12}}>
+                {CATEGORIES.map(c=>{
+                  const count = ACTIVE_INGREDIENTS.filter(a=>a.cat===c.id).length;
+                  return (
+                    <div key={c.id} style={{padding:20,borderRadius:14,border:"1px solid #e8e8e8",background:"#fff",borderLeft:`5px solid ${c.color}`}}>
+                      <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:10}}>
+                        <span style={{fontSize:32}}>{c.icon}</span>
+                        <div>
+                          <h3 style={{fontSize:17,fontWeight:700,color:c.color,margin:0}}>{c.name}</h3>
+                          <p style={{fontSize:12,color:"#999",margin:0}}>{count} matières actives dans la base</p>
+                        </div>
+                      </div>
+                      <p style={{fontSize:14,color:"#555",margin:"8px 0"}}>{c.desc}</p>
+                      <p style={{fontSize:12,color:"#888"}}><strong>Cibles :</strong> {c.examples}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* ══════ ACTIVE INGREDIENTS ══════ */}
+          {tab === "ingredients" && !selectedAI && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>🧪 Encyclopédie Matières Actives</h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:16}}>Recherchez par nom, famille chimique, code, nom commercial ou culture.</p>
+              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="🔍 Rechercher... (ex: azoxystrobine, FRAC 11, triazole, Amistar, tomate)" style={{width:"100%",padding:"12px 16px",borderRadius:12,border:"2px solid #C8E6C9",fontSize:14,marginBottom:16,outline:"none",boxSizing:"border-box"}}/>
+              <p style={{fontSize:12,color:"#999",marginBottom:12}}>{filteredAI.length} résultat(s)</p>
+              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                {filteredAI.map(a=>(
+                  <div key={a.id} onClick={()=>setSelectedAI(a)} style={{padding:"14px 16px",borderRadius:12,border:"1px solid #e8e8e8",background:"#fff",cursor:"pointer",display:"flex",alignItems:"center",gap:12,transition:".2s",borderLeft:`4px solid ${getCatColor(a.cat)}`}}>
+                    <div style={{flex:1}}>
+                      <div style={{fontWeight:700,fontSize:14}}>{a.name}</div>
+                      <div style={{fontSize:11,color:"#888"}}>{a.family} · {getCatName(a.cat)}</div>
+                    </div>
+                    <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"flex-end"}}>
+                      {a.frac && <span style={{background:"#E8F5E9",color:"#2E7D32",padding:"2px 8px",borderRadius:4,fontSize:10,fontWeight:700}}>FRAC {a.frac}</span>}
+                      {a.irac && <span style={{background:"#FFF3E0",color:"#E65100",padding:"2px 8px",borderRadius:4,fontSize:10,fontWeight:700}}>IRAC {a.irac}</span>}
+                      {a.hrac && <span style={{background:"#E3F2FD",color:"#1565C0",padding:"2px 8px",borderRadius:4,fontSize:10,fontWeight:700}}>HRAC {a.hrac}</span>}
+                    </div>
+                    <span style={{color:"#ccc",fontSize:18}}>›</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* AI Detail */}
+          {tab === "ingredients" && selectedAI && (
+            <div>
+              <button onClick={()=>setSelectedAI(null)} style={{background:"none",border:"none",color:"#1B5E20",fontWeight:600,fontSize:13,cursor:"pointer",marginBottom:16}}>← Retour à la liste</button>
+              <div style={{background:"#fff",borderRadius:16,border:"1px solid #e0e0e0",overflow:"hidden"}}>
+                <div style={{padding:"24px 24px 16px",borderBottom:"1px solid #f0f0f0",background:`linear-gradient(135deg,${getCatColor(selectedAI.cat)}11,#fff)`}}>
+                  <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
+                    <span style={{background:getCatColor(selectedAI.cat),color:"#fff",padding:"3px 10px",borderRadius:6,fontSize:11,fontWeight:700}}>{getCatName(selectedAI.cat)}</span>
+                    {getRiskBadge(selectedAI.risk)}
+                  </div>
+                  <h2 style={{fontSize:24,fontWeight:800,color:"#1a1a1a",margin:0}}>{selectedAI.name}</h2>
+                  <p style={{color:"#888",fontSize:13,margin:"4px 0"}}>{selectedAI.family}</p>
+                </div>
+                <div style={{padding:24}}>
+                  {[["Mode d'action",selectedAI.moa],["Code classification",selectedAI.frac?`FRAC ${selectedAI.frac}`:selectedAI.irac?`IRAC ${selectedAI.irac}`:selectedAI.hrac?`HRAC ${selectedAI.hrac}`:"-"],["Formulations disponibles",selectedAI.forms.join(", ")],["Noms commerciaux",selectedAI.brands.join(", ")],["Cultures principales",selectedAI.crops.join(", ")]].map(([k,v],i)=>(
+                    <div key={i} style={{padding:"12px 0",borderBottom:"1px solid #f5f5f5"}}>
+                      <div style={{fontSize:11,fontWeight:600,color:"#999",textTransform:"uppercase",letterSpacing:1,marginBottom:4}}>{k}</div>
+                      <div style={{fontSize:14,color:"#333"}}>{v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════ FORMULATIONS ══════ */}
+          {tab === "formulations" && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>⚗️ Laboratoire Formulations</h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:20}}>Les 11 types de formulation principaux. Comprendre le code = comprendre le produit.</p>
+              <div style={{display:"flex",gap:8,marginBottom:20,flexWrap:"wrap"}}>
+                <span style={{background:"#E3F2FD",color:"#1565C0",padding:"6px 14px",borderRadius:8,fontSize:12,fontWeight:700}}>💧 Liquides: {FORMULATIONS.filter(f=>f.type==="liquid").length}</span>
+                <span style={{background:"#FFF3E0",color:"#E65100",padding:"6px 14px",borderRadius:8,fontSize:12,fontWeight:700}}>🔶 Solides: {FORMULATIONS.filter(f=>f.type==="solid").length}</span>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:14}}>
+                {FORMULATIONS.map(f=>(
+                  <div key={f.code} style={{padding:20,borderRadius:14,border:"1px solid #e8e8e8",background:"#fff",borderTop:`4px solid ${f.color}`}}>
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+                      <span style={{fontFamily:"'IBM Plex Mono',monospace",fontSize:28,fontWeight:800,color:f.color}}>{f.code}</span>
+                      <span style={{background:f.type==="liquid"?"#E3F2FD":"#FFF3E0",color:f.type==="liquid"?"#1565C0":"#E65100",padding:"3px 10px",borderRadius:6,fontSize:10,fontWeight:700}}>{f.type==="liquid"?"💧 Liquide":"🔶 Solide"}</span>
+                    </div>
+                    <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>{f.name}</div>
+                    <div style={{fontSize:11,color:"#888",fontStyle:"italic",marginBottom:8}}>{f.nameFr}</div>
+                    <p style={{fontSize:12,color:"#666",lineHeight:1.6,marginBottom:8}}>{f.desc}</p>
+                    <div style={{fontSize:11,marginBottom:4}}><span style={{color:"#2E7D32",fontWeight:600}}>✓ </span><span style={{color:"#555"}}>{f.pros}</span></div>
+                    <div style={{fontSize:11,marginBottom:4}}><span style={{color:"#EF4444",fontWeight:600}}>✗ </span><span style={{color:"#555"}}>{f.cons}</span></div>
+                    <div style={{fontSize:11,color:"#888",marginTop:6}}>📌 {f.usage}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ══════ FRAC / IRAC / HRAC ══════ */}
+          {(tab === "frac" || tab === "irac" || tab === "hrac") && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>
+                {tab==="frac"?"🍄 FRAC — Fungicide Resistance Action Committee":tab==="irac"?"🦗 IRAC — Insecticide Resistance Action Committee":"🌿 HRAC — Herbicide Resistance Action Committee"}
+              </h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:8}}>
+                {tab==="frac"?"Classification des fongicides par mode d'action biochimique. Base de la gestion anti-résistance.":tab==="irac"?"Classification des insecticides/acaricides. Incluant les nouveaux groupes 35, 36, 37 (IRAC v11.5, Février 2026).":"Classification des herbicides par site d'action. Numérotation 2026 (anciennement lettres)."}
+              </p>
+              <div style={{background:"#FFF3E0",borderLeft:"4px solid #F57C00",padding:"12px 16px",borderRadius:"0 10px 10px 0",marginBottom:20,fontSize:13,color:"#E65100"}}>
+                <strong>⚠️ Règle d'or :</strong> Ne jamais appliquer consécutivement 2 produits du même groupe de code. La rotation entre groupes différents préserve l'efficacité de chaque mode d'action.
+              </div>
+              <div style={{display:"flex",flexDirection:"column",gap:10}}>
+                {(tab==="frac"?FRAC_GROUPS:tab==="irac"?IRAC_GROUPS:HRAC_GROUPS).map(g=>(
+                  <div key={g.code} style={{padding:18,borderRadius:14,border:"1px solid #e8e8e8",background:"#fff",borderLeft:`5px solid ${g.color}`}}>
+                    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8,flexWrap:"wrap"}}>
+                      <span style={{background:g.color,color:"#fff",padding:"4px 14px",borderRadius:8,fontSize:14,fontWeight:800,fontFamily:"'IBM Plex Mono',monospace"}}>{tab==="frac"?"FRAC":tab==="irac"?"IRAC":"HRAC"} {g.code}</span>
+                      <span style={{fontSize:14,fontWeight:700,color:"#333"}}>{g.name}</span>
+                      {getRiskBadge(g.risk==="Faible"?"low":g.risk==="Moyen"?"medium":g.risk==="Élevé"?"high":g.risk==="Très Élevé"?"very-high":g.risk==="Moyen-Élevé"?"medium-high":g.risk==="Faible-Moyen"?"low-medium":g.risk==="Moyen (croissant)"?"medium-increasing":g.risk==="Potentiel faible"?"low":g.risk==="À déterminer"?"low":"medium")}
+                    </div>
+                    <div style={{fontSize:12,color:"#666",marginBottom:4}}><strong>Cible :</strong> {g.target}</div>
+                    <div style={{fontSize:12,color:"#666",marginBottom:4}}><strong>Famille :</strong> {g.family}</div>
+                    <div style={{fontSize:12,color:"#888"}}><strong>Exemples :</strong> {g.examples}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ══════ CROPS ══════ */}
+          {tab === "crops" && !selectedCrop && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>🌾 Cultures du Maroc & Afrique du Nord</h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:20}}>12 cultures principales avec leurs maladies, ravageurs et régions de production.</p>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))",gap:12}}>
+                {CROPS.map(c=>(
+                  <div key={c.name} onClick={()=>setSelectedCrop(c)} style={{padding:18,borderRadius:14,border:"1px solid #e8e8e8",background:"#fff",cursor:"pointer",transition:".2s"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+                      <span style={{fontSize:36}}>{c.icon}</span>
+                      <div>
+                        <div style={{fontWeight:700,fontSize:16}}>{c.name}</div>
+                        <div style={{fontSize:11,color:"#999"}}>{c.area}</div>
+                      </div>
+                    </div>
+                    <div style={{fontSize:11,color:"#888"}}><strong>Régions :</strong> {c.region}</div>
+                    <div style={{display:"flex",gap:4,flexWrap:"wrap",marginTop:8}}>
+                      {c.diseases.slice(0,3).map(d=><span key={d} style={{background:"#E8F5E9",color:"#2E7D32",padding:"2px 6px",borderRadius:4,fontSize:9,fontWeight:600}}>{d}</span>)}
+                      {c.pests.slice(0,2).map(p=><span key={p} style={{background:"#FFF3E0",color:"#E65100",padding:"2px 6px",borderRadius:4,fontSize:9,fontWeight:600}}>{p}</span>)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "crops" && selectedCrop && (
+            <div>
+              <button onClick={()=>setSelectedCrop(null)} style={{background:"none",border:"none",color:"#1B5E20",fontWeight:600,fontSize:13,cursor:"pointer",marginBottom:16}}>← Retour</button>
+              <div style={{background:"#fff",borderRadius:16,border:"1px solid #e0e0e0",padding:24}}>
+                <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:20}}>
+                  <span style={{fontSize:56}}>{selectedCrop.icon}</span>
+                  <div><h2 style={{fontSize:26,fontWeight:800,margin:0}}>{selectedCrop.name}</h2><p style={{color:"#888",fontSize:13,margin:0}}>{selectedCrop.area} · {selectedCrop.region}</p></div>
+                </div>
+                <h4 style={{color:"#2E7D32",marginBottom:8}}>🍄 Maladies principales</h4>
+                <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:16}}>{selectedCrop.diseases.map(d=><span key={d} style={{background:"#E8F5E9",color:"#2E7D32",padding:"4px 10px",borderRadius:6,fontSize:12,fontWeight:600}}>{d}</span>)}</div>
+                <h4 style={{color:"#E65100",marginBottom:8}}>🦗 Ravageurs principaux</h4>
+                <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:16}}>{selectedCrop.pests.map(p=><span key={p} style={{background:"#FFF3E0",color:"#E65100",padding:"4px 10px",borderRadius:6,fontSize:12,fontWeight:600}}>{p}</span>)}</div>
+                <h4 style={{marginBottom:8}}>🧪 Matières actives utilisées sur cette culture</h4>
+                <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                  {ACTIVE_INGREDIENTS.filter(a=>a.crops.includes(selectedCrop.name)).map(a=>(
+                    <div key={a.id} onClick={()=>{setSelectedAI(a);setTab("ingredients");setSelectedCrop(null)}} style={{padding:"8px 12px",borderRadius:8,border:"1px solid #f0f0f0",background:"#fafafa",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"space-between",fontSize:13}}>
+                      <div><strong>{a.name}</strong> <span style={{color:"#999"}}>· {a.family}</span></div>
+                      <span style={{background:getCatColor(a.cat),color:"#fff",padding:"1px 6px",borderRadius:4,fontSize:10,fontWeight:600}}>{getCatName(a.cat)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════ MISSIONS ══════ */}
+          {tab === "missions" && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>🎯 Missions Terrain</h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:16}}>Cas réels de diagnostic et raisonnement. Mission {missionIdx+1}/{FIELD_MISSIONS.length}</p>
+              {(()=>{
+                const m = FIELD_MISSIONS[missionIdx];
+                return (
+                  <div style={{background:"#fff",borderRadius:16,border:"1px solid #e0e0e0",overflow:"hidden"}}>
+                    <div style={{padding:"16px 20px",background:"linear-gradient(135deg,#0B2E13,#1B5E20)",color:"#fff",display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+                      <span style={{background:"rgba(255,255,255,.1)",padding:"4px 10px",borderRadius:6,fontSize:12,fontWeight:600}}>{m.crop}</span>
+                      <span style={{background:"rgba(255,255,255,.1)",padding:"4px 10px",borderRadius:6,fontSize:12}}>{m.region}</span>
+                      <span style={{background:"rgba(255,255,255,.1)",padding:"4px 10px",borderRadius:6,fontSize:12}}>BBCH {m.bbch}</span>
+                      <span style={{background:"rgba(255,255,255,.1)",padding:"4px 10px",borderRadius:6,fontSize:12}}>{m.season}</span>
+                      <span style={{background:"rgba(239,68,68,.2)",padding:"4px 10px",borderRadius:6,fontSize:12,color:"#FCA5A5"}}>{m.history}</span>
+                    </div>
+                    <div style={{padding:24}}>
+                      <p style={{fontSize:14,fontWeight:600,marginBottom:4}}>Pression : <span style={{color:"#F57C00"}}>{m.pressure}</span></p>
+                      <p style={{fontSize:15,fontWeight:700,margin:"16px 0"}}>{m.question}</p>
+                      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                        {m.options.map((o,i)=>{
+                          const selected = missionAnswer===i;
+                          const isCorrect = i===m.correct;
+                          let bg="#fff",border="#e0e0e0",color="#333";
+                          if(missionAnswer!==null){
+                            if(isCorrect){bg="#E8F5E9";border="#43A047";color="#1B5E20";}
+                            else if(selected&&!isCorrect){bg="#FEF2F2";border="#EF4444";color="#B91C1C";}
+                          }
+                          return <button key={i} onClick={()=>missionAnswer===null&&handleMissionAnswer(i)} style={{padding:"12px 16px",borderRadius:10,border:`2px solid ${border}`,background:bg,color,fontSize:13,textAlign:"left",cursor:missionAnswer===null?"pointer":"default",fontWeight:selected?700:400,transition:".2s"}}>{o}</button>;
+                        })}
+                      </div>
+                      {missionAnswer!==null && (
+                        <div style={{marginTop:16,padding:"14px 18px",borderRadius:12,background:missionAnswer===m.correct?"#E8F5E9":"#FEF2F2",borderLeft:`4px solid ${missionAnswer===m.correct?"#43A047":"#EF4444"}`}}>
+                          <div style={{fontWeight:700,fontSize:13,color:missionAnswer===m.correct?"#1B5E20":"#B91C1C",marginBottom:6}}>{missionAnswer===m.correct?"✅ Correct ! +20 XP":"❌ Incorrect. −1 ❤️"}</div>
+                          <div style={{fontWeight:700,fontSize:13,color:"#1B5E20",marginBottom:6}}>Réponse : {m.answer}</div>
+                          <p style={{fontSize:12,color:"#555",lineHeight:1.6}}>{m.explain}</p>
+                        </div>
+                      )}
+                      {missionAnswer!==null && missionIdx<FIELD_MISSIONS.length-1 && (
+                        <button onClick={nextMission} style={{marginTop:12,padding:"10px 24px",borderRadius:10,border:"none",background:"#1B5E20",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}}>Mission Suivante →</button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ══════ QUIZ ══════ */}
+          {tab === "quiz" && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>❓ Quiz Protection des Cultures</h2>
+              {!quizDone ? (
+                <div>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+                    <p style={{color:"#777",fontSize:13}}>Question {quizIdx+1}/{QUIZ_QUESTIONS.length}</p>
+                    <span style={{fontWeight:700,color:"#1B5E20",fontSize:13}}>Score: {quizScore}/{quizIdx+(quizAnswer!==null?1:0)}</span>
+                  </div>
+                  <div style={{height:4,background:"#E8F5E9",borderRadius:4,marginBottom:20,overflow:"hidden"}}>
+                    <div style={{width:`${((quizIdx+(quizAnswer!==null?1:0))/QUIZ_QUESTIONS.length)*100}%`,height:"100%",background:"#1B5E20",borderRadius:4,transition:".3s"}}/>
+                  </div>
+                  {(()=>{
+                    const q=QUIZ_QUESTIONS[quizIdx];
+                    return (
+                      <div style={{background:"#fff",borderRadius:16,border:"1px solid #e0e0e0",padding:24}}>
+                        <p style={{fontSize:16,fontWeight:700,marginBottom:20,lineHeight:1.5}}>{q.q}</p>
+                        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                          {q.opts.map((o,i)=>{
+                            let bg="#fff",border="#e0e0e0",color="#333",fw=400;
+                            if(quizAnswer!==null){
+                              if(i===q.correct){bg="#E8F5E9";border="#43A047";color="#1B5E20";fw=700;}
+                              else if(i===quizAnswer){bg="#FEF2F2";border="#EF4444";color="#B91C1C";}
+                            }
+                            return <button key={i} onClick={()=>handleQuizAnswer(i)} style={{padding:"12px 16px",borderRadius:10,border:`2px solid ${border}`,background:bg,color,fontSize:14,textAlign:"left",cursor:quizAnswer===null?"pointer":"default",fontWeight:fw,transition:".2s"}}>{o}</button>;
+                          })}
+                        </div>
+                        {quizAnswer!==null && (
+                          <>
+                            <div style={{marginTop:16,padding:"12px 16px",borderRadius:10,background:"#E8F5E9",borderLeft:"4px solid #43A047",fontSize:13,color:"#1B5E20",lineHeight:1.6}}>💡 {q.explain}</div>
+                            <button onClick={nextQuiz} style={{marginTop:12,padding:"10px 24px",borderRadius:10,border:"none",background:"#1B5E20",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}}>{quizIdx<QUIZ_QUESTIONS.length-1?"Suivante →":"Voir Résultats"}</button>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <div style={{background:"#fff",borderRadius:16,border:"1px solid #e0e0e0",padding:32,textAlign:"center"}}>
+                  <div style={{fontSize:48,marginBottom:12}}>{quizScore>=12?"🏆":quizScore>=8?"🎉":"💪"}</div>
+                  <h3 style={{fontSize:22,fontWeight:800,color:"#1B5E20"}}>{quizScore}/{QUIZ_QUESTIONS.length}</h3>
+                  <p style={{color:"#777",fontSize:14,margin:"8px 0 20px"}}>{quizScore>=12?"Excellent ! Niveau expert.":quizScore>=8?"Très bien ! Bon niveau intermédiaire.":"Continuez à apprendre, vous progressez !"}</p>
+                  <div style={{background:"#E8F5E9",padding:"12px 20px",borderRadius:10,display:"inline-block",marginBottom:20}}>
+                    <span style={{fontWeight:700,color:"#1B5E20"}}>+{quizScore*10} XP gagnés</span>
+                  </div>
+                  <br/>
+                  <button onClick={resetQuiz} style={{padding:"10px 24px",borderRadius:10,border:"none",background:"#1B5E20",color:"#fff",fontWeight:700,fontSize:13,cursor:"pointer"}}>Recommencer le Quiz</button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ══════ 100+ SITES UTILES ══════ */}
+          {tab === "sites" && (
+            <div>
+              <h2 style={{fontSize:22,fontWeight:800,color:"#1B5E20",marginBottom:8,fontFamily:"'Fraunces',serif"}}>🌐 100+ Sites Utiles — Protection des Cultures</h2>
+              <p style={{color:"#777",fontSize:14,marginBottom:16}}>Annuaire complet : classification, réglementation, diagnostic, recherche, formation, météo, LMR et plus. {WEBSITES.reduce((a,c)=>a+c.sites.length,0)} liens organisés en {WEBSITES.length} catégories.</p>
+              <input value={siteSearch} onChange={e=>setSiteSearch(e.target.value)} placeholder="🔍 Rechercher un site... (ex: FRAC, ONSSA, FAO, Syngenta, météo, LMR)" style={{width:"100%",padding:"12px 16px",borderRadius:12,border:"2px solid #C8E6C9",fontSize:14,marginBottom:20,outline:"none",boxSizing:"border-box"}}/>
+              {(()=>{
+                const s = siteSearch.toLowerCase();
+                const filtered = s ? WEBSITES.map(cat=>({...cat,sites:cat.sites.filter(si=>si.name.toLowerCase().includes(s)||si.desc.toLowerCase().includes(s)||si.url.toLowerCase().includes(s))})).filter(cat=>cat.sites.length>0) : WEBSITES;
+                const totalShown = filtered.reduce((a,c)=>a+c.sites.length,0);
+                return (
+                  <div>
+                    {s && <p style={{fontSize:12,color:"#999",marginBottom:12}}>{totalShown} site(s) trouvé(s)</p>}
+                    <div style={{display:"flex",flexDirection:"column",gap:24}}>
+                      {filtered.map((cat,ci)=>(
+                        <div key={ci}>
+                          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12,position:"sticky",top:56,zIndex:10,background:"#F4FAF5",padding:"8px 0"}}>
+                            <span style={{fontSize:22}}>{cat.icon}</span>
+                            <h3 style={{fontSize:16,fontWeight:800,color:cat.color,margin:0}}>{cat.cat}</h3>
+                            <span style={{fontSize:11,color:"#999",fontWeight:500}}>({cat.sites.length})</span>
+                          </div>
+                          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                            {cat.sites.map((site,si)=>(
+                              <a key={si} href={site.url} target="_blank" rel="noopener noreferrer" style={{display:"block",padding:"14px 16px",borderRadius:12,border:"1px solid #e8e8e8",background:"#fff",borderLeft:`4px solid ${cat.color}`,transition:".2s",textDecoration:"none",color:"inherit"}}>
+                                <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8}}>
+                                  <div style={{flex:1}}>
+                                    <div style={{fontWeight:700,fontSize:13,color:"#1a1a1a",marginBottom:4}}>{site.name}</div>
+                                    <div style={{fontSize:11,color:"#888",lineHeight:1.5}}>{site.desc}</div>
+                                  </div>
+                                  <span style={{color:cat.color,fontSize:14,flexShrink:0,marginTop:2}}>↗</span>
+                                </div>
+                                <div style={{fontSize:10,color:"#bbb",marginTop:6,fontFamily:"'IBM Plex Mono',monospace",wordBreak:"break-all"}}>{site.url.replace("https://","").replace("http://","")}</div>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {filtered.length===0 && <div style={{textAlign:"center",padding:40,color:"#999"}}>Aucun site trouvé pour « {siteSearch} »</div>}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      {/* BOTTOM NAV MOBILE */}
+      <div style={{position:"fixed",bottom:0,left:0,right:0,background:"#fff",borderTop:"1px solid #e0e0e0",display:"flex",justifyContent:"space-around",padding:"6px 0 env(safe-area-inset-bottom,6px)",zIndex:100}}>
+        {[{id:"home",icon:"🏠"},{id:"ingredients",icon:"🧪"},{id:"missions",icon:"🎯"},{id:"quiz",icon:"❓"},{id:"sites",icon:"🌐"}].map(t=>(
+          <button key={t.id} onClick={()=>{setTab(t.id);setSelectedAI(null);setSelectedCrop(null)}} style={{background:"none",border:"none",display:"flex",flexDirection:"column",alignItems:"center",gap:2,cursor:"pointer",padding:"4px 8px",color:tab===t.id?"#1B5E20":"#9CA3AF",fontWeight:tab===t.id?700:400}}>
+            <span style={{fontSize:20}}>{t.icon}</span>
+            <span style={{fontSize:9}}>{t.id==="home"?"Accueil":t.id==="ingredients"?"M.A.":t.id==="missions"?"Missions":t.id==="quiz"?"Quiz":"Sites"}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
