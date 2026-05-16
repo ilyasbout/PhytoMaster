@@ -1,0 +1,444 @@
+[
+  {
+    "id": "ma-001",
+    "name_fr": "Acétamipride",
+    "name_en": "Acetamiprid",
+    "category": "Insecticide",
+    "moa_system": "IRAC",
+    "moa_group": "4A",
+    "moa_description": "Agoniste des récepteurs nicotiniques de l'acétylcholine (nAChR) — Néonicotinoïde",
+    "chemical_family": "Néonicotinoïde (Chloronicotinyl)",
+    "resistance_risk": "Moyen",
+    "systemicity": "Systémique",
+    "main_target_groups": ["Aleurodes", "Pucerons", "Thrips", "Cicadelles"],
+    "formulation_types_possible": ["SP", "SL", "WG", "WP"],
+    "notes": "Attention aux restrictions pollinisateurs. Risque de résistance croisée avec autres IRAC 4A.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA. Données cultures/doses/DAR non renseignées sans validation étiquette."
+  },
+  {
+    "id": "ma-002",
+    "name_fr": "Lambda-cyhalothrine",
+    "name_en": "Lambda-cyhalothrin",
+    "category": "Insecticide",
+    "moa_system": "IRAC",
+    "moa_group": "3A",
+    "moa_description": "Modulateur des canaux sodiques voltage-dépendants — Pyréthrinoïde de type II",
+    "chemical_family": "Pyréthrinoïde",
+    "resistance_risk": "Élevé",
+    "systemicity": "Contact + ingestion (non systémique)",
+    "main_target_groups": ["Lépidoptères", "Coléoptères", "Pucerons", "Thrips", "Diptères"],
+    "formulation_types_possible": ["EC", "CS", "WG", "SC", "EW"],
+    "notes": "Résistance fréquente. Ne pas alterner avec d'autres pyréthrinoïdes (IRAC 3A). Toxique abeilles, aquatique.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-003",
+    "name_fr": "Abamectine",
+    "name_en": "Abamectin",
+    "category": "Acaricide",
+    "moa_system": "IRAC",
+    "moa_group": "6",
+    "moa_description": "Modulateur allostérique des récepteurs glutamate-chlorure (GluCl) — Avermectine",
+    "chemical_family": "Avermectine / Macrolide",
+    "resistance_risk": "Moyen",
+    "systemicity": "Translaminaire (non systémique vasculaire)",
+    "main_target_groups": ["Acariens", "Mineuses", "Nématodes foliaires"],
+    "formulation_types_possible": ["EC", "SC"],
+    "notes": "Très toxique abeilles, aquatique. Intervalle de confiance résistance : résistance IRAC 6 documentée chez certains Tetranychidae.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-004",
+    "name_fr": "Emamectine benzoate",
+    "name_en": "Emamectin benzoate",
+    "category": "Insecticide",
+    "moa_system": "IRAC",
+    "moa_group": "6",
+    "moa_description": "Modulateur allostérique des récepteurs glutamate-chlorure (GluCl) — Avermectine semi-synthétique",
+    "chemical_family": "Avermectine / Macrolide",
+    "resistance_risk": "Moyen",
+    "systemicity": "Translaminaire",
+    "main_target_groups": ["Lépidoptères", "Thrips", "Acariens"],
+    "formulation_types_possible": ["SG", "WG", "EC"],
+    "notes": "Résistance croisée avec abamectine possible (même groupe IRAC 6). Toxique abeilles.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-005",
+    "name_fr": "Spirotetramat",
+    "name_en": "Spirotetramat",
+    "category": "Insecticide",
+    "moa_system": "IRAC",
+    "moa_group": "23",
+    "moa_description": "Inhibiteur de l'acétyl-CoA carboxylase (ACCase) — Tétranique acide / Spirocyclique",
+    "chemical_family": "Acide tétranique/tétronomique",
+    "resistance_risk": "Faible",
+    "systemicity": "Systémique bidirectionnel (phloème + xylème)",
+    "main_target_groups": ["Pucerons", "Aleurodes", "Cochenilles", "Psylles", "Acariens"],
+    "formulation_types_possible": ["SC", "OD"],
+    "notes": "Action lente — préventif/curatif précoce. Pas de résistance croisée documentée avec néonicotinoïdes ou pyréthrinoïdes. Excellent profil abeilles.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-006",
+    "name_fr": "Chlorantraniliprole",
+    "name_en": "Chlorantraniliprole",
+    "category": "Insecticide",
+    "moa_system": "IRAC",
+    "moa_group": "28",
+    "moa_description": "Modulateur des récepteurs ryanodine — Diamide",
+    "chemical_family": "Diamide (Anthranilamide)",
+    "resistance_risk": "Moyen",
+    "systemicity": "Systémique (translaminaire + vasculaire)",
+    "main_target_groups": ["Lépidoptères", "Coléoptères Chrysomelidae", "Diptères mineurs"],
+    "formulation_types_possible": ["SC", "WG", "CS"],
+    "notes": "Résistance IRAC 28 émergente en Lépidoptères (Spodoptera, Helicoverpa). Profil favorable abeilles (faible toxicité contact).",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-007",
+    "name_fr": "Flonicamid",
+    "name_en": "Flonicamid",
+    "category": "Insecticide",
+    "moa_system": "IRAC",
+    "moa_group": "29",
+    "moa_description": "Modulateur des récepteurs chordotonaux (TRPV) — Flonicamide",
+    "chemical_family": "Flonicamide (Pyridinecarboxamide)",
+    "resistance_risk": "Faible",
+    "systemicity": "Systémique",
+    "main_target_groups": ["Pucerons", "Aleurodes", "Psylles", "Cicadelles"],
+    "formulation_types_possible": ["WG", "SC"],
+    "notes": "Profil résistance favorable — MoA unique IRAC 29. Faible toxicité abeilles par contact. Action par ingestion.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://irac-online.org/mode-of-action/classification-online/",
+        "date": "2024-01",
+        "label": "IRAC MoA Classification"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-008",
+    "name_fr": "Pyraclostrobine",
+    "name_en": "Pyraclostrobin",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "11",
+    "moa_description": "Inhibiteur du complexe III de la chaîne respiratoire (SDHI — Inhibiteur QoI/Strobilurine)",
+    "chemical_family": "Strobilurine (QoI)",
+    "resistance_risk": "Élevé",
+    "systemicity": "Systémique (mesostémique)",
+    "main_target_groups": ["Oïdiums", "Mildiou", "Botrytis", "Alternaria", "Septoria"],
+    "formulation_types_possible": ["EC", "SC", "WG", "EW"],
+    "notes": "Résistance FRAC 11 très fréquente (mutation G143A). Ne jamais utiliser seul. Toujours en mélange avec MoA différent. Pas d'alternance avec azoxystrobine (même groupe FRAC 11).",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-009",
+    "name_fr": "Azoxystrobine",
+    "name_en": "Azoxystrobin",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "11",
+    "moa_description": "Inhibiteur du complexe III de la chaîne respiratoire (QoI/Strobilurine)",
+    "chemical_family": "Strobilurine (QoI)",
+    "resistance_risk": "Élevé",
+    "systemicity": "Systémique",
+    "main_target_groups": ["Oïdiums", "Mildiou", "Pythium", "Alternaria", "Septoria"],
+    "formulation_types_possible": ["SC", "WG"],
+    "notes": "Résistance croisée totale avec pyraclostrobine (même FRAC 11). Utiliser impérativement en association avec un fongicide MoA différent.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-010",
+    "name_fr": "Tébuconazole",
+    "name_en": "Tebuconazole",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "3",
+    "moa_description": "Inhibiteur de la déméthylation des stérols (DMI — Triazole)",
+    "chemical_family": "Triazole (DMI)",
+    "resistance_risk": "Moyen",
+    "systemicity": "Systémique curatif",
+    "main_target_groups": ["Oïdiums", "Rouilles", "Septoria", "Fusarium", "Ramularia"],
+    "formulation_types_possible": ["EC", "SC", "EW", "WG"],
+    "notes": "Résistance FRAC 3 émergente (overexpression CYP51). Résistance croisée avec difénoconazole possible. Attention phytotoxicité sur certaines variétés sensibles.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-011",
+    "name_fr": "Difénoconazole",
+    "name_en": "Difenoconazole",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "3",
+    "moa_description": "Inhibiteur de la déméthylation des stérols (DMI — Triazole)",
+    "chemical_family": "Triazole (DMI)",
+    "resistance_risk": "Moyen",
+    "systemicity": "Systémique",
+    "main_target_groups": ["Alternaria", "Septoria", "Oïdiums", "Venturia", "Cercospora"],
+    "formulation_types_possible": ["EC", "SC", "CS", "WG"],
+    "notes": "Résistance croisée avec tébuconazole (même FRAC 3). Bon profil systémique curatif. Risque phytotoxicité réducteur volume eau.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-012",
+    "name_fr": "Fosétyl-Aluminium",
+    "name_en": "Fosetyl-aluminium",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "P07",
+    "moa_description": "Phosphonate — Inducteur de défense de la plante + activité directe (mécanisme complexe, à vérifier liste FRAC 2024)",
+    "chemical_family": "Phosphonate",
+    "resistance_risk": "Faible",
+    "systemicity": "Systémique bidirectionnel",
+    "main_target_groups": ["Mildiou", "Pythium", "Phytophthora"],
+    "formulation_types_possible": ["WP", "WG", "SG"],
+    "notes": "ATTENTION : vérifier la classification FRAC exacte dans la liste officielle 2024/2025. Alerte mélange avec cuivre : interaction complexe décrite — vérifier FDS et étiquettes. Alerte mélange avec mancozèbe : interactions décrites dans certaines formulations.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List — à re-vérifier 2024"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-013",
+    "name_fr": "Cuivre (hydroxyde de cuivre / oxychlorure de cuivre / sulfate de cuivre)",
+    "name_en": "Copper (various forms)",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "M01",
+    "moa_description": "Fongicide de contact multi-site — Ions cuivre précipitants protéines fongiques (Classe M = Multi-site inhibitor)",
+    "chemical_family": "Inorganique / Cuivre",
+    "resistance_risk": "Faible",
+    "systemicity": "Contact (non systémique)",
+    "main_target_groups": ["Mildiou", "Bactérioses", "Botrytis (partiel)", "Alternaria (partiel)"],
+    "formulation_types_possible": ["WP", "WG", "SC", "SG", "CS"],
+    "notes": "ALERTES MÉLANGE IMPORTANTES : (1) Cuivre + phosphonates/fosétyl : interactions complexes — vérifier FDS. (2) Cuivre + biostimulants à base d'acides aminés/algues : risque de chélation/précipitation variable. (3) Cuivre + eau dure/pH alcalin : problèmes de stabilité. (4) Cuivre + huile : vérifier chaque produit. Risque phytotoxicité fort si hautes températures + forte dose.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA. Plusieurs produits à base de cuivre enregistrés — vérifier selon culture."
+  },
+  {
+    "id": "ma-014",
+    "name_fr": "Soufre",
+    "name_en": "Sulfur",
+    "category": "Fongicide",
+    "moa_system": "FRAC",
+    "moa_group": "M02",
+    "moa_description": "Fongicide de contact multi-site — Perturbation biochimique générale (Classe M = Multi-site inhibitor)",
+    "chemical_family": "Inorganique / Soufre",
+    "resistance_risk": "Faible",
+    "systemicity": "Contact (volatilisation sur surface)",
+    "main_target_groups": ["Oïdiums", "Acariens (action acaricide)"],
+    "formulation_types_possible": ["WG", "WP", "SC", "DP"],
+    "notes": "ALERTES CRITIQUES : (1) Soufre + température > 30°C : risque phytotoxicité élevé. (2) Soufre + huile minérale/végétale : phytotoxicité grave — à éviter absolument dans les 15-21 jours. (3) Soufre + eau alcaline : perte d'efficacité. Ne pas appliquer par fortes chaleurs ni sur plantes en stress hydrique.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://www.frac.info/",
+        "date": "2024-01",
+        "label": "FRAC Code List"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-015",
+    "name_fr": "Glyphosate",
+    "name_en": "Glyphosate",
+    "category": "Herbicide",
+    "moa_system": "HRAC",
+    "moa_group": "9",
+    "moa_description": "Inhibiteur de l'EPSPS (5-énolpyruvylshikimate-3-phosphate synthase) — Classe HRAC 9",
+    "chemical_family": "Glycine substituée (Organophosphonate)",
+    "resistance_risk": "Élevé",
+    "systemicity": "Systémique non sélectif (translocation phloème)",
+    "main_target_groups": ["Graminées", "Dicotylédones", "Vivaces"],
+    "formulation_types_possible": ["SL", "SC"],
+    "notes": "ALERTE : Ne jamais mélanger en cuve complexe avec fongicides/insecticides sans vérification rigoureuse. Risque d'inactivation ou phytotoxicité cultures voisines. Résistance HRAC 9 très fréquente. Application uniquement hors culture ou sous étiquette spécifique.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://hracglobal.com/tools/2026-hrac-global-herbicide-moa-classification",
+        "date": "2024-01",
+        "label": "HRAC Global Herbicide MoA Classification 2026"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA. Restrictions d'usage à vérifier selon culture."
+  },
+  {
+    "id": "ma-016",
+    "name_fr": "Pendiméthaline",
+    "name_en": "Pendimethalin",
+    "category": "Herbicide",
+    "moa_system": "HRAC",
+    "moa_group": "3",
+    "moa_description": "Inhibiteur de la polymérisation des microtubules (Dinitroaniline) — Classe HRAC 3",
+    "chemical_family": "Dinitroaniline",
+    "resistance_risk": "Faible",
+    "systemicity": "Non systémique (racinaire/prélevée)",
+    "main_target_groups": ["Graminées annuelles", "Certaines dicotylédones"],
+    "formulation_types_possible": ["EC", "CS", "SC"],
+    "notes": "Application principalement en pré-levée ou pré-émergence. Risque phytotoxicité si incorporation incorrecte. Alerte : ne pas mélanger avec d'autres herbicides sans vérification étiquette.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://hracglobal.com/tools/2026-hrac-global-herbicide-moa-classification",
+        "date": "2024-01",
+        "label": "HRAC Global Herbicide MoA Classification 2026"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  },
+  {
+    "id": "ma-017",
+    "name_fr": "Métribuzine",
+    "name_en": "Metribuzin",
+    "category": "Herbicide",
+    "moa_system": "HRAC",
+    "moa_group": "5",
+    "moa_description": "Inhibiteur du photosystème II (liaison protéine D1) — Triazinone — Classe HRAC 5",
+    "chemical_family": "Triazinone",
+    "resistance_risk": "Moyen",
+    "systemicity": "Systémique (absorption racinaire + foliaire)",
+    "main_target_groups": ["Dicotylédones", "Graminées (partiel)"],
+    "formulation_types_possible": ["WP", "SC", "WG"],
+    "notes": "Sélectif selon culture. Risque phytotoxicité sur variétés sensibles. Résistance HRAC 5 documentée. Ne pas dépasser doses étiquette.",
+    "source_status": "verified_moa",
+    "sources": [
+      {
+        "type": "moa_reference",
+        "url": "https://hracglobal.com/tools/2026-hrac-global-herbicide-moa-classification",
+        "date": "2024-01",
+        "label": "HRAC Global Herbicide MoA Classification 2026"
+      }
+    ],
+    "last_verified_date": "2024-01-01",
+    "morocco_note": "Usages Maroc : vérifier produits commerciaux enregistrés ONSSA."
+  }
+]

@@ -1,0 +1,73 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        forest: {
+          50:  '#f0f7f3',
+          100: '#d5ebdf',
+          200: '#aed7c2',
+          300: '#7dbda0',
+          400: '#4f9f7e',
+          500: '#2d7a5f',
+          600: '#1e6049',
+          700: '#184d3a',
+          800: '#133c2d',
+          900: '#0e2e22',
+          950: '#071a13',
+        },
+        olive: {
+          50:  '#f5f6ee',
+          100: '#e8ebd5',
+          200: '#d0d6ad',
+          300: '#b2bc7f',
+          400: '#94a058',
+          500: '#6b7c45',
+          600: '#556234',
+          700: '#424d28',
+          800: '#353e20',
+          900: '#2c331b',
+        },
+        amber: {
+          50:  '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a',
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f59e0b',
+          600: '#d97706',
+          700: '#b45309',
+          800: '#92400e',
+          900: '#78350f',
+        },
+        cream: '#faf7f0',
+        graphite: {
+          50:  '#f9fafb',
+          100: '#f3f4f6',
+          200: '#e5e7eb',
+          300: '#d1d5db',
+          400: '#9ca3af',
+          500: '#6b7280',
+          600: '#4b5563',
+          700: '#374151',
+          800: '#1f2937',
+          900: '#111827',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      boxShadow: {
+        card: '0 1px 3px 0 rgba(0,0,0,0.07), 0 1px 2px -1px rgba(0,0,0,0.07)',
+        'card-hover': '0 4px 12px 0 rgba(0,0,0,0.10), 0 2px 4px -1px rgba(0,0,0,0.06)',
+      },
+    },
+  },
+  plugins: [],
+};
