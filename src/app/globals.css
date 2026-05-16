@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-forest-900: #0e2e22;
+  --color-forest-700: #184d3a;
+  --color-forest-500: #2d7a5f;
+  --color-olive-500: #6b7c45;
+  --color-amber-600: #d97706;
+  --color-cream: #faf7f0;
+  --sidebar-width: 260px;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-cream);
+    color: #1f2937;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+@layer components {
+  /* Sidebar */
+  .sidebar {
+    @apply fixed top-0 left-0 h-full bg-forest-900 text-white z-40 flex flex-col;
+    width: var(--sidebar-width);
+    transition: transform 0.2s ease;
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-150;
+    @apply text-forest-200 hover:text-white hover:bg-forest-700;
+  }
+
+  .sidebar-link.active {
+    @apply bg-forest-600 text-white;
+  }
+
+  /* Cards */
+  .card {
+    @apply bg-white rounded-xl border border-graphite-200 shadow-card;
+  }
+
+  .card-hover {
+    @apply card hover:shadow-card-hover transition-shadow duration-200 cursor-pointer;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border;
+  }
+
+  /* Disclaimer */
+  .disclaimer-bar {
+    @apply bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800;
+  }
+
+  /* Score bar */
+  .score-bar-track {
+    @apply h-2 bg-graphite-100 rounded-full overflow-hidden;
+  }
+
+  .score-bar-fill {
+    @apply h-full rounded-full transition-all duration-500;
+  }
+
+  /* Print */
+  @media print {
+    .no-print { display: none !important; }
+    .sidebar { display: none !important; }
+    .mobile-nav { display: none !important; }
+    body { background: white; }
+    .main-content { margin-left: 0 !important; padding: 0 !important; }
+    .card { box-shadow: none; border: 1px solid #d1d5db; }
+    .print-break { page-break-before: always; }
+  }
+
+  /* Verdicts */
+  .verdict-non-evaluable {
+    @apply bg-graphite-100 border-graphite-300 text-graphite-700;
+  }
+  .verdict-risque-eleve {
+    @apply bg-red-50 border-red-300 text-red-800;
+  }
+  .verdict-vigilance {
+    @apply bg-amber-50 border-amber-300 text-amber-800;
+  }
+  .verdict-documente {
+    @apply bg-forest-50 border-forest-300 text-forest-800;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

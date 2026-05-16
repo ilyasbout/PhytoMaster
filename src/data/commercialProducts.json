@@ -1,0 +1,155 @@
+[
+  {
+    "id": "cp-001",
+    "trade_name": "MOSPILAN 20 SP",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Insecticide",
+    "active_ingredients": [
+      { "name": "Acétamipride", "concentration": "20", "unit": "%" }
+    ],
+    "formulation_type": "SP",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-002",
+    "trade_name": "KARATE ZEON 5 CS",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Insecticide",
+    "active_ingredients": [
+      { "name": "Lambda-cyhalothrine", "concentration": "5", "unit": "%" }
+    ],
+    "formulation_type": "CS",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-003",
+    "trade_name": "VERTIMEC 018 EC",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Acaricide / Insecticide",
+    "active_ingredients": [
+      { "name": "Abamectine", "concentration": "1.8", "unit": "%" }
+    ],
+    "formulation_type": "EC",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-004",
+    "trade_name": "CORAGEN 20 SC",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Insecticide",
+    "active_ingredients": [
+      { "name": "Chlorantraniliprole", "concentration": "20", "unit": "%" }
+    ],
+    "formulation_type": "SC",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-005",
+    "trade_name": "CABRIO TOP",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Fongicide",
+    "active_ingredients": [
+      { "name": "Pyraclostrobine", "concentration": "5", "unit": "%" },
+      { "name": "Métirame", "concentration": "55", "unit": "%" }
+    ],
+    "formulation_type": "WG",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-006",
+    "trade_name": "SCORE 250 EC",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Fongicide",
+    "active_ingredients": [
+      { "name": "Difénoconazole", "concentration": "25", "unit": "%" }
+    ],
+    "formulation_type": "EC",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-007",
+    "trade_name": "CUIVROL 50 WP",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Fongicide / Bactéricide",
+    "active_ingredients": [
+      { "name": "Cuivre (oxychlorure)", "concentration": "50", "unit": "%" }
+    ],
+    "formulation_type": "WP",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  },
+  {
+    "id": "cp-008",
+    "trade_name": "ROUNDUP",
+    "holder": "À vérifier ONSSA",
+    "supplier": "À vérifier",
+    "category": "Herbicide",
+    "active_ingredients": [
+      { "name": "Glyphosate", "concentration": "36", "unit": "%" }
+    ],
+    "formulation_type": "SL",
+    "onssa_registration_number": "À vérifier — consulter index ONSSA",
+    "morocco_status": "to_verify",
+    "authorized_uses": [],
+    "label_file_url": null,
+    "sds_file_url": null,
+    "technical_sheet_url": null,
+    "last_verified_date": null,
+    "verification_notes": "Données non vérifiées ONSSA. Consulter https://eservice.onssa.gov.ma/IndPesticide.aspx"
+  }
+]
